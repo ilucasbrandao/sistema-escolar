@@ -40,6 +40,10 @@ export default function Login() {
 
       if (user.role === "responsavel") {
         navigate("/meus-filhos", { replace: true });
+      } else if (user.role === "professor") {
+        navigate("/meus-alunos", { replace: true });
+      } else if (user.role === "admin") {
+        navigate("/dashboard", { replace: true });
       } else {
         navigate("/", { replace: true });
       }
@@ -138,13 +142,8 @@ export default function Login() {
             {/* Botão de Login */}
             <Button
               type="submit"
-              disabled={isLoading}
-              className={`w-full py-3.5 rounded-xl font-bold tracking-wide text-white shadow-lg shadow-[#4AA3B8]/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0
-                ${isLoading
-                  ? "bg-slate-300 cursor-not-allowed"
-                  : "bg-[#4AA3B8] hover:bg-[#3c8d9e]"
-                }
-              `}
+              isLoading={isLoading}
+              className="w-full py-3.5 font-bold text-white shadow-lg shadow-[#4AA3B8]/20 bg-[#4AA3B8] hover:bg-[#3c8d9e]"
             >
               {isLoading ? (
                 <div className="flex items-center justify-center gap-2">

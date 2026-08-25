@@ -23,7 +23,6 @@ export function Sidebar({ isOpen, onClose }) {
     // 1. DESCOBRIR QUEM É O USUÁRIO
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     const isAdmin = user.role === "admin";
-    const isProfessor = user.role === "professor";
 
     // 2. DEFINIR OS MENUS COM BASE NO CARGO
     let menus = [];
@@ -33,7 +32,7 @@ export function Sidebar({ isOpen, onClose }) {
         menus = [
             { label: "Início", path: "/", icon: Home },
             { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-            { label: "Diário de Classe", path: "/diario-classe", icon: BookOpen }, // <--- NOVO
+            { label: "Diário de Classe", path: "/diario-classe", icon: BookOpen },
             { label: "Alunos (Secretaria)", path: "/alunos", icon: GraduationCap },
             { label: "Professores (RH)", path: "/professores", icon: Users },
             { label: "Financeiro", path: "/lancamentos", icon: Wallet },
@@ -41,16 +40,17 @@ export function Sidebar({ isOpen, onClose }) {
             { label: "Relatórios", path: "/relatorios", icon: FileSpreadsheet },
         ];
     } else {
-        // --- VISÃO DO PROFESSOR (RESTRITA) ---
+        // --- VISÃO DO PROFESSOR (NOVA ROTA "MEUS ALUNOS") ---
         menus = [
-            { label: "Diário de Classe", path: "/diario-classe", icon: BookOpen }, // <--- HOME DO PROFESSOR
-            { label: "Notificações", path: "/notificacoes", icon: Bell },
+            { label: "Meus Alunos", path: "/app/meus-alunos", icon: GraduationCap },
+            // { label: "Diário de Classe", path: "/diario-classe", icon: BookOpen },
+            // { label: "Notificações", path: "/notificacoes", icon: Bell },
         ];
     }
 
     const handleLogout = () => {
         if (window.confirm("Deseja realmente sair?")) {
-            localStorage.clear(); // Limpa tudo
+            localStorage.clear();
             navigate("/login");
         }
     };
@@ -98,7 +98,7 @@ export function Sidebar({ isOpen, onClose }) {
                     </button>
                 </div>
 
-                {/* --- PERFIL RÁPIDO NO TOPO (Visual Clean) --- */}
+                {/* --- PERFIL RÁPIDO NO TOPO --- */}
                 <div className="px-6 pt-6 pb-2">
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
                         Logado como

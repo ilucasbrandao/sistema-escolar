@@ -27,6 +27,9 @@ import CadastroProfessor from "./pages/Funcionarios/CadastroFuncionarios.jsx";
 import VisualizarDadosFuncionario from "./pages/Funcionarios/DadosFuncionarios.jsx";
 import { EditarFuncionario } from "./pages/Funcionarios/EditarFuncionário.jsx";
 
+// Funcionários - Meus Alunos
+import { MeusAlunosProfessor } from "./pages/Professores/MeusAlunos.jsx";
+
 // Gestão
 import { Lancamentos } from "./pages/Gestao/index.jsx";
 import CadastroReceita from "./pages/Gestao/Receita.jsx";
@@ -57,6 +60,15 @@ import ListaAlunosDiario from "./pages/Diario/ListaAlunos.jsx";
 const getUser = () => JSON.parse(localStorage.getItem("user") || "{}");
 const isAuthenticated = () => !!localStorage.getItem("token");
 
+// Redirecionador Inteligente de Entrada do App
+const AppHomeRedirect = () => {
+  const user = getUser();
+  if (user.role === 'professor') {
+    return <Navigate to="/app/meus-alunos" replace />;
+  }
+  return <App />;
+};
+
 // 1. LAYOUT ADMIN & PROFESSORES
 const AdminLayout = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -64,7 +76,6 @@ const AdminLayout = () => {
   if (!isAuthenticated()) return <Navigate to="/login" replace />;
 
   const user = getUser();
-  // 🚫 SE FOR PAI, NÃO PODE ESTAR AQUI! VAI PARA OS FILHOS.
   if (user.role === 'responsavel') {
     return <Navigate to="/meus-filhos" replace />;
   }
@@ -118,21 +129,24 @@ const router = createBrowserRouter([
     path: "/app",
     element: <AdminLayout />,
     children: [
-      { path: "", element: <App /> }, // Painel Principal / Home do Sistema
+      { path: "", element: <AppHomeRedirect /> },
       { path: "notificacoes", element: <Notificacoes /> },
 
-      // Rota COMUM (Admin e Prof podem ver Diário)
+      // Rota Exclusiva de Acompanhamento do Professor
+      { path: "meus-alunos", element: <MeusAlunosProfessor /> },
+
+      // Rotas do Diário
       { path: "diario-classe", element: <ListaAlunosDiario /> },
       { path: "diario/:id", element: <Diario /> },
 
-      // Módulo Alunos (Admin e Prof acessam)
+      // Módulo Alunos (Com proteção de ações para Admin)
       {
         path: "alunos",
         children: [
           { path: "", element: <Alunos /> },
-          { path: "cadastrar", element: <CadastroAlunos /> },
           { path: ":id", element: <VisualizarDados /> },
-          { path: "editar/:id", element: <EditarAluno /> },
+          { path: "cadastrar", element: <OnlyAdmin><CadastroAlunos /></OnlyAdmin> },
+          { path: "editar/:id", element: <OnlyAdmin><EditarAluno /></OnlyAdmin> },
         ],
       },
 
