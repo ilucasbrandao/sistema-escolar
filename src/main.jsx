@@ -60,7 +60,19 @@ import ListaAlunosDiario from "./pages/Diario/ListaAlunos.jsx";
 const getUser = () => JSON.parse(localStorage.getItem("user") || "{}");
 const isAuthenticated = () => !!localStorage.getItem("token");
 
-// Redirecionador Inteligente de Entrada do App
+// 🏠 Redirecionador Inteligente da Raiz ("/")
+const RootRoute = () => {
+  if (isAuthenticated()) {
+    const user = getUser();
+    if (user.role === "responsavel") {
+      return <Navigate to="/meus-filhos" replace />;
+    }
+    return <Navigate to="/app" replace />;
+  }
+  return <HomeInstitucional />;
+};
+
+// Redirecionador Inteligente de Entrada do App (/app)
 const AppHomeRedirect = () => {
   const user = getUser();
   if (user.role === 'professor') {
@@ -118,8 +130,9 @@ const OnlyAdmin = ({ children }) => {
 // 🛣️ ROTAS
 // =================================================================
 const router = createBrowserRouter([
-  // --- SITE INSTITUCIONAL PÚBLICO (Vitrine) ---
-  { path: "/", element: <HomeInstitucional /> },
+
+  // --- SITE INSTITUCIONAL / REDIRECIONADOR INTELIGENTE DA RAIZ ---
+  { path: "/", element: <RootRoute /> },
 
   // --- TELA DE LOGIN UNIFICADA ---
   { path: "/login", element: <Login /> },
@@ -139,7 +152,7 @@ const router = createBrowserRouter([
       { path: "diario-classe", element: <ListaAlunosDiario /> },
       { path: "diario/:id", element: <Diario /> },
 
-      // Módulo Alunos (Com proteção de ações para Admin)
+      // Módulo Alunos
       {
         path: "alunos",
         children: [
@@ -150,7 +163,7 @@ const router = createBrowserRouter([
         ],
       },
 
-      // --- ÁREAS EXCLUSIVAS DE ADMIN ---
+      // Áreas Exclusivas de Admin
       {
         path: "dashboard",
         element: <OnlyAdmin><Dashboard /></OnlyAdmin>
