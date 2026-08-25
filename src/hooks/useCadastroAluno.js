@@ -73,7 +73,7 @@ export function useCadastroAluno() {
 
       await api.post("/alunos", payload);
       toast.success("Matrícula realizada com sucesso!");
-      navigate("/alunos");
+      navigate("/app/alunos");
     } catch (error) {
       const msg = error.response?.data?.error || "Erro ao salvar matrícula.";
       toast.error(msg);

@@ -65,7 +65,7 @@ export function Alunos() {
                 <div className="flex items-center gap-3">
                     <Button
                         variant="ghost"
-                        onClick={() => navigate("/")}
+                        onClick={() => navigate("/app")}
                         className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
                     >
                         <ChevronLeftIcon className="w-5 h-5" />
@@ -81,7 +81,7 @@ export function Alunos() {
                 </div>
 
                 <Button
-                    onClick={() => navigate("/alunos/cadastrar")}
+                    onClick={() => navigate("/app/alunos/cadastrar")}
                     className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2.5 rounded-xl shadow-sm hover:shadow transition flex items-center gap-2"
                 >
                     <UserRoundPlus className="w-5 h-5" />

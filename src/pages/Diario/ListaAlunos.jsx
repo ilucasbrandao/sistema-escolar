@@ -24,7 +24,7 @@ export default function ListaAlunosDiario() {
     useEffect(() => {
         async function loadAlunos() {
             try {
-                const { data } = await api.get("/alunos");
+                const { data } = await api.get("/app/alunos");
                 // Garante que só traga ativos para o diário
                 const ativos = data.filter(a => a.status === "ativo");
 

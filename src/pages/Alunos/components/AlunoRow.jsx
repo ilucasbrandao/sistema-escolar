@@ -4,7 +4,7 @@ import { formatarParaBRL } from "../../../utils/format";
 export function AlunoRow({ student, navigate, onDelete }) {
     return (
         <li
-            onClick={() => navigate(`/alunos/${student.id}`)}
+            onClick={() => navigate(`/app/alunos/${student.id}`)}
             className="grid grid-cols-7 gap-4 p-3 text-sm items-center cursor-pointer hover:bg-slate-50 transition"
         >
             <span className="col-span-3 font-medium flex items-center gap-3">
@@ -24,7 +24,7 @@ export function AlunoRow({ student, navigate, onDelete }) {
             <span className="col-span-1 font-medium">{formatarParaBRL(student.valor_mensalidade)}</span>
             <div className="col-span-1 flex justify-center gap-2">
                 <button
-                    onClick={(e) => { e.stopPropagation(); navigate(`/alunos/editar/${student.id}`); }}
+                    onClick={(e) => { e.stopPropagation(); navigate(`/app/alunos/editar/${student.id}`); }}
                     className="p-1.5 rounded hover:bg-blue-50 text-blue-600 transition"
                 >
                     <Pencil className="w-4 h-4" />

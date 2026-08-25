@@ -36,7 +36,7 @@ export default function CadastroAlunos() {
                     <Button
                         type="button"
                         variant="ghost"
-                        onClick={() => navigate("/alunos")}
+                        onClick={() => navigate("/app/alunos")}
                         className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
                     >
                         <ChevronLeftIcon className="w-5 h-5" />
@@ -106,7 +106,7 @@ export default function CadastroAlunos() {
                         <Button
                             type="button"
                             variant="ghost"
-                            onClick={() => navigate("/alunos")}
+                            onClick={() => navigate("/app/alunos")}
                             className="hidden sm:inline-flex text-slate-600 hover:bg-slate-300"
                         >
                             Descartar e Voltar

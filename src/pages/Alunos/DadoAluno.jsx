@@ -140,7 +140,7 @@ export default function VisualizarDados() {
         <Container>
             {/* Navegação */}
             <div className="flex items-center justify-between mb-8">
-                <Button onClick={() => navigate("/alunos")} variant="ghost" className="text-gray-600 pl-0 hover:bg-transparent hover:text-blue-600 transition">
+                <Button onClick={() => navigate("/app/alunos")} variant="ghost" className="text-gray-600 pl-0 hover:bg-transparent hover:text-blue-600 transition">
                     <ChevronLeftIcon className="w-5 h-5 mr-1" /> Voltar para lista
                 </Button>
                 <div className="text-right">
@@ -217,7 +217,7 @@ export default function VisualizarDados() {
 
                         <div className="w-full mt-6 pt-6 border-t border-slate-100">
                             <Button
-                                onClick={() => navigate(`/diario/${id}`)}
+                                onClick={() => navigate(`/app/diario/${id}`)}
                                 className={`w-full text-white flex justify-center items-center gap-2 shadow-sm transition-all ${isPremium ? 'bg-amber-500 hover:bg-amber-600' : 'bg-indigo-600 hover:bg-indigo-700'}`}
                             >
                                 <BookOpen size={20} />

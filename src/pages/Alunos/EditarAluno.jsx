@@ -104,7 +104,7 @@ export function EditarAluno() {
             } catch (error) {
                 console.error("Erro ao carregar dados:", error);
                 toast.error("Erro ao carregar dados do aluno.");
-                navigate("/alunos");
+                navigate("/app/alunos");
             } finally {
                 setIsLoadingData(false);
             }
@@ -148,9 +148,9 @@ export function EditarAluno() {
                 professor_id: formData.professor_id ? Number(formData.professor_id) : null,
             };
 
-            await api.put(`/alunos/${id}`, payload);
+            await api.put(`/app/alunos/${id}`, payload);
             toast.success("Dados atualizados com sucesso!");
-            navigate("/alunos");
+            navigate("/app/alunos");
         } catch (error) {
             console.error(error);
             toast.error("Erro ao salvar alterações.");
@@ -179,7 +179,7 @@ export function EditarAluno() {
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
                 <Button
                     variant="ghost"
-                    onClick={() => navigate("/alunos")}
+                    onClick={() => navigate("/app/alunos")}
                     className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
                 >
                     <ChevronLeftIcon className="w-5 h-5 mr-1" /> Voltar
@@ -492,7 +492,7 @@ export function EditarAluno() {
                         <Button
                             type="button"
                             variant="ghost"
-                            onClick={() => navigate("/alunos")}
+                            onClick={() => navigate("/app/alunos")}
                             className="text-slate-600 hover:bg-slate-100"
                         >
                             Descartar e Voltar
