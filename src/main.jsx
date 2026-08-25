@@ -28,7 +28,7 @@ import VisualizarDadosFuncionario from "./pages/Funcionarios/DadosFuncionarios.j
 import { EditarFuncionario } from "./pages/Funcionarios/EditarFuncionário.jsx";
 
 // Funcionários - Meus Alunos
-import { MeusAlunosProfessor } from "./pages/Professores/MeusAlunos.jsx";
+import { MeusAlunosProfessor } from "./pages/Funcionarios/MeusAlunos.jsx";
 
 // Gestão
 import { Lancamentos } from "./pages/Gestao/index.jsx";
