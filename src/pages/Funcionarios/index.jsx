@@ -121,7 +121,7 @@ export function Professores() {
                 <div className="flex items-center gap-3">
                     <Button
                         variant="ghost"
-                        onClick={() => navigate("/")}
+                        onClick={() => navigate("/app")}
                         className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
                     >
                         <ChevronLeftIcon className="w-5 h-5" />
@@ -137,7 +137,7 @@ export function Professores() {
                 </div>
 
                 <Button
-                    onClick={() => navigate("/professores/cadastrar")}
+                    onClick={() => navigate("/app/professores/cadastrar")}
                     className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2.5 rounded-xl shadow-sm hover:shadow transition flex items-center gap-2"
                 >
                     <UserRoundPlus className="w-5 h-5" />
@@ -258,7 +258,7 @@ export function Professores() {
                         paginatedTeachers.map((teacher) => (
                             <li
                                 key={teacher.id}
-                                onClick={() => navigate(`/professores/${teacher.id}`)}
+                                onClick={() => navigate(`/app/professores/${teacher.id}`)}
                                 className="grid grid-cols-7 gap-4 px-5 py-3.5 text-sm items-center cursor-pointer hover:bg-slate-50/80 transition"
                             >
                                 <span className="col-span-3 font-medium text-slate-800 flex items-center gap-2">
@@ -288,7 +288,7 @@ export function Professores() {
                                         color="text-blue-600 hover:bg-blue-50"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            navigate(`/professores/editar/${teacher.id}`);
+                                            navigate(`/app/professores/editar/${teacher.id}`);
                                         }}
                                     />
                                     <ActionBtn

@@ -107,7 +107,7 @@ export function EditarFuncionario() {
             } catch (error) {
                 console.error("❌ Erro ao buscar dados do professor:", error);
                 toast.error("Erro ao carregar dados do professor.");
-                navigate("/professores");
+                navigate("/app/professores");
             } finally {
                 setIsLoadingData(false);
             }
@@ -157,7 +157,7 @@ export function EditarFuncionario() {
 
             await api.put(`/professores/${id}`, payload);
             toast.success("Professor(a) atualizado(a) com sucesso!");
-            navigate("/professores");
+            navigate("/app/professores");
         } catch (error) {
             console.error("❌ Erro ao atualizar professor:", error);
             const msg = error.response?.data?.error || "Erro ao salvar alterações.";
@@ -193,7 +193,7 @@ export function EditarFuncionario() {
                     <Button
                         type="button"
                         variant="ghost"
-                        onClick={() => navigate("/professores")}
+                        onClick={() => navigate("/app/professores")}
                         className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
                     >
                         <ChevronLeftIcon className="w-5 h-5" />
@@ -454,11 +454,11 @@ export function EditarFuncionario() {
                     <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
                         <Button
                             type="button"
-                            variant="ghost"
-                            onClick={() => navigate("/professores")}
+                            variant="outline"
+                            onClick={() => navigate("/app/professores")}
                             className="hidden sm:inline-flex text-slate-600 hover:bg-slate-100"
                         >
-                            Descartar e Voltar
+                            Descartar
                         </Button>
 
                         <Button

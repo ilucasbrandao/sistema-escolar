@@ -151,7 +151,7 @@ export default function VisualizarDadosFuncionario() {
             } catch (error) {
                 console.error("❌ Erro ao buscar professor:", error);
                 alert("Não foi possível carregar os dados do professor(a).");
-                navigate("/professores");
+                navigate("/app/professores");
             }
         }
         getTeacherById();
@@ -226,7 +226,7 @@ export default function VisualizarDadosFuncionario() {
             {/* Cabeçalho Limpo */}
             <div className="flex items-center justify-between mb-6">
                 <Button
-                    onClick={() => navigate("/professores")}
+                    onClick={() => navigate("/app/professores")}
                     variant="ghost"
                     className="text-slate-500 hover:text-slate-800 p-0 hover:bg-transparent transition flex items-center text-xs font-semibold"
                 >
@@ -268,8 +268,8 @@ export default function VisualizarDadosFuncionario() {
 
                             <span
                                 className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${teacher.status === "ativo"
-                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
-                                        : "bg-rose-50 text-rose-700 border-rose-200/80"
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+                                    : "bg-rose-50 text-rose-700 border-rose-200/80"
                                     }`}
                             >
                                 {teacher.status}
@@ -324,8 +324,8 @@ export default function VisualizarDadosFuncionario() {
                         <button
                             onClick={() => setActiveTab("salarios")}
                             className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${activeTab === "salarios"
-                                    ? "bg-white text-blue-600 shadow-xs border border-slate-200/80"
-                                    : "text-slate-500 hover:text-slate-800 hover:bg-slate-100/50"
+                                ? "bg-white text-blue-600 shadow-xs border border-slate-200/80"
+                                : "text-slate-500 hover:text-slate-800 hover:bg-slate-100/50"
                                 }`}
                         >
                             <History className="w-4 h-4" />
@@ -338,8 +338,8 @@ export default function VisualizarDadosFuncionario() {
                         <button
                             onClick={() => setActiveTab("alunos")}
                             className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${activeTab === "alunos"
-                                    ? "bg-white text-blue-600 shadow-xs border border-slate-200/80"
-                                    : "text-slate-500 hover:text-slate-800 hover:bg-slate-100/50"
+                                ? "bg-white text-blue-600 shadow-xs border border-slate-200/80"
+                                : "text-slate-500 hover:text-slate-800 hover:bg-slate-100/50"
                                 }`}
                         >
                             <Users className="w-4 h-4" />
@@ -514,7 +514,7 @@ export default function VisualizarDadosFuncionario() {
                                         {alunosFiltrados.map((aluno) => (
                                             <div
                                                 key={aluno.id}
-                                                onClick={() => navigate(`/alunos/${aluno.id}`)}
+                                                onClick={() => navigate(`/app/alunos/${aluno.id}`)}
                                                 className="p-3 bg-slate-50 hover:bg-blue-50/60 border border-slate-200/80 hover:border-blue-200 rounded-xl flex items-center justify-between cursor-pointer transition group"
                                             >
                                                 <div className="flex items-center gap-2.5 min-w-0">

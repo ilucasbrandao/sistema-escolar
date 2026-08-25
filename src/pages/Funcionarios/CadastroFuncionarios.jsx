@@ -117,7 +117,7 @@ export default function CadastroProfessor() {
                 { autoClose: 6000 }
             );
 
-            navigate("/professores");
+            navigate("/app/professores");
         } catch (error) {
             console.error("❌ Erro ao cadastrar professor:", error);
             const mensagemErro =
@@ -145,7 +145,7 @@ export default function CadastroProfessor() {
                     <Button
                         type="button"
                         variant="ghost"
-                        onClick={() => navigate("/professores")}
+                        onClick={() => navigate("/app/professores")}
                         className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
                     >
                         <ChevronLeftIcon className="w-5 h-5" />
@@ -395,7 +395,7 @@ export default function CadastroProfessor() {
                         <Button
                             type="button"
                             variant="ghost"
-                            onClick={() => navigate("/professores")}
+                            onClick={() => navigate("/app/professores")}
                             className="hidden sm:inline-flex text-slate-600 hover:bg-slate-100"
                         >
                             Cancelar e Voltar
