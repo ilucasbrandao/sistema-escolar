@@ -148,7 +148,7 @@ export function EditarAluno() {
                 professor_id: formData.professor_id ? Number(formData.professor_id) : null,
             };
 
-            await api.put(`/app/alunos/${id}`, payload);
+            await api.put(`/alunos/${id}`, payload);
             toast.success("Dados atualizados com sucesso!");
             navigate("/app/alunos");
         } catch (error) {

@@ -46,7 +46,7 @@ export default function VisualizarReceita() {
         try {
             await api.delete(`/receitas/${receitaId}`);
             alert("Mensalidade excluída com sucesso!");
-            navigate(`/alunos/${alunoId}`);
+            navigate(`/app/alunos/${alunoId}`);
         } catch (error) {
             console.error("Erro ao excluir mensalidade:", error);
             alert("Erro ao excluir mensalidade.");
@@ -66,7 +66,7 @@ export default function VisualizarReceita() {
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
                 <Button
-                    onClick={() => navigate(`/alunos/${alunoId}`)}
+                    onClick={() => navigate(`/app/alunos/${alunoId}`)}
                     variant="neutral"
                 >
                     <ChevronLeftIcon className="w-5 h-5" /> Voltar

@@ -6,7 +6,7 @@ import { Button } from "../../components/Button";
 import { formatarParaBRL } from "../../utils/format";
 import dayjs from "dayjs";
 import 'dayjs/locale/pt-br';
-import utc from "dayjs/plugin/utc"; // <--- 1. IMPORTANTE PARA CORRIGIR DATA
+import utc from "dayjs/plugin/utc";
 import {
     ChevronLeftIcon,
     MessageCircle,
@@ -133,7 +133,7 @@ export function Notificacoes() {
             {/* Header com Filtros Estilizados */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-6">
                 <div>
-                    <Button onClick={() => navigate("/")} variant="ghost" className="pl-0 text-slate-500 hover:text-slate-800 mb-1">
+                    <Button onClick={() => navigate("/app")} variant="ghost" className="pl-0 text-slate-500 hover:text-slate-800 mb-1">
                         <ChevronLeftIcon className="w-5 h-5 mr-1" /> Voltar ao Menu
                     </Button>
                     <div className="flex items-center gap-2">

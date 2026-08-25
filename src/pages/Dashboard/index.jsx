@@ -130,7 +130,7 @@ export function Dashboard() {
             {/* --- Header --- */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
                 <div className="flex flex-col gap-1">
-                    <Button onClick={() => navigate("/")} variant="ghost" className="pl-0 text-slate-500 hover:text-slate-800 w-fit">
+                    <Button onClick={() => navigate("/app")} variant="ghost" className="pl-0 text-slate-500 hover:text-slate-800 w-fit">
                         <ChevronLeftIcon className="w-5 h-5 mr-1" /> Voltar ao Menu
                     </Button>
                     <Title level={2} className="!mb-0">Painel de Controle</Title>
@@ -243,7 +243,7 @@ export function Dashboard() {
                                                     <td className="px-6 py-4 text-red-600 font-bold">{formatarParaBRL(aluno.valor_mensalidade)}</td>
                                                     <td className="px-6 py-4 text-right">
                                                         <button
-                                                            onClick={() => navigate(`/alunos/${aluno.id}`)}
+                                                            onClick={() => navigate(`/app/alunos/${aluno.id}`)}
                                                             className="text-blue-600 hover:text-blue-800 font-medium text-xs bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition"
                                                         >
                                                             Ver Aluno
@@ -262,7 +262,7 @@ export function Dashboard() {
                                                     <p className="text-red-600 font-bold text-sm mt-1">{formatarParaBRL(aluno.valor_mensalidade)}</p>
                                                 </div>
                                                 <button
-                                                    onClick={() => navigate(`/alunos/${aluno.id}`)}
+                                                    onClick={() => navigate(`/app/alunos/${aluno.id}`)}
                                                     className="p-2 bg-white rounded-full text-blue-600 shadow-sm border border-slate-100"
                                                 >
                                                     <ArrowRight className="w-4 h-4" />
@@ -364,7 +364,7 @@ export function Dashboard() {
                             <Button
                                 variant="ghost"
                                 className="w-full text-slate-500 hover:text-slate-700 hover:bg-slate-50 border border-slate-200 text-xs h-9 px-0"
-                                onClick={() => navigate(`/relatorio?mes=${mes}&ano=${ano}`)}
+                                onClick={() => navigate(`/app/relatorio?mes=${mes}&ano=${ano}`)}
                             >
                                 Relatório
                             </Button>

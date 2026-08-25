@@ -24,7 +24,7 @@ export default function ListaAlunosDiario() {
     useEffect(() => {
         async function loadAlunos() {
             try {
-                const { data } = await api.get("/app/alunos");
+                const { data } = await api.get("/alunos");
                 // Garante que só traga ativos para o diário
                 const ativos = data.filter(a => a.status === "ativo");
 
@@ -126,7 +126,7 @@ export default function ListaAlunosDiario() {
                                             <tr
                                                 key={aluno.id}
                                                 className="hover:bg-slate-50 transition cursor-pointer group"
-                                                onClick={() => navigate(`/diario/${aluno.id}`)}
+                                                onClick={() => navigate(`/app/diario/${aluno.id}`)}
                                             >
                                                 <td className="p-4 pl-8">
                                                     <div className="flex items-center gap-4">

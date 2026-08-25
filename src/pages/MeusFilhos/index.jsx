@@ -78,12 +78,12 @@ export default function MeusFilhos() {
     setUploadingId(alunoId); // Ativa loading no card específico
 
     try {
-      await api.patch(`/alunos/${alunoId}/foto`, formData, {
+      await api.patch(`/app/alunos/${alunoId}/foto`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
       // Recarrega a lista para pegar a nova URL
-      const { data } = await api.get("/alunos/meus-filhos");
+      const { data } = await api.get("/app/alunos/meus-filhos");
       setFilhos(data);
 
     } catch (error) {
@@ -101,7 +101,7 @@ export default function MeusFilhos() {
     async function loadFilhos() {
       try {
         setLoading(true);
-        const { data } = await api.get("/alunos/meus-filhos");
+        const { data } = await api.get("/app/alunos/meus-filhos");
         setFilhos(data);
       } catch (error) {
         if (error.response?.status === 401) {

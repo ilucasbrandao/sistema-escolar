@@ -40,7 +40,7 @@ export function useDespesaForm(searchParams) {
   useEffect(() => {
     async function carregarDadosIniciais() {
       try {
-        const res = await api.get("/professores");
+        const res = await api.get("/app/professores");
         setProfessores(res.data);
 
         // --- LÓGICA DE AUTO-SELEÇÃO ---

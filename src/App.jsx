@@ -160,6 +160,14 @@ export default function App() {
           onClick={() => navigate("/app/professores")}
         />
 
+        <NavCard
+          title="Notificações"
+          description="Central de avisos."
+          icon={Bell}
+          colorClass="text-red-500"
+          onClick={() => navigate("/app/notificacoes")}
+        />
+
         {/* Atalho de Ação Rápida */}
         <button
           onClick={() => navigate("/app/lancamentos/receitas")}
@@ -174,14 +182,6 @@ export default function App() {
           </h3>
           <p className="relative z-10 text-xs text-slate-300">Atalho rápido</p>
         </button>
-
-        <NavCard
-          title="Notificações"
-          description="Central de avisos."
-          icon={Bell}
-          colorClass="text-red-500"
-          onClick={() => navigate("/app/notificacoes")}
-        />
       </div>
 
       <Footer />

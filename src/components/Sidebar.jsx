@@ -30,14 +30,14 @@ export function Sidebar({ isOpen, onClose }) {
     if (isAdmin) {
         // --- VISÃO DO ADMIN (TUDO) ---
         menus = [
-            { label: "Início", path: "/", icon: Home },
-            { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-            { label: "Diário de Classe", path: "/diario-classe", icon: BookOpen },
-            { label: "Alunos (Secretaria)", path: "/alunos", icon: GraduationCap },
-            { label: "Professores (RH)", path: "/professores", icon: Users },
-            { label: "Financeiro", path: "/lancamentos", icon: Wallet },
-            { label: "Notificações", path: "/notificacoes", icon: Bell },
-            { label: "Relatórios", path: "/relatorios", icon: FileSpreadsheet },
+            { label: "Início", path: "/app", icon: Home },
+            { label: "Alunos (Secretaria)", path: "/app/alunos", icon: GraduationCap },
+            { label: "Professores (RH)", path: "/app/professores", icon: Users },
+            { label: "Diário de Classe", path: "/app/diario-classe", icon: BookOpen },
+            { label: "Dashboard", path: "/app/dashboard", icon: LayoutDashboard },
+            { label: "Financeiro", path: "/app/lancamentos", icon: Wallet },
+            { label: "Notificações", path: "/app/notificacoes", icon: Bell },
+            { label: "Relatórios", path: "/app/relatorios", icon: FileSpreadsheet },
         ];
     } else {
         // --- VISÃO DO PROFESSOR (NOVA ROTA "MEUS ALUNOS") ---

@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogIn, Menu, X } from "lucide-react";
+import { LogIn, LayoutDashboard, Menu, X } from "lucide-react";
 import { Button } from "../../../components/Button";
 import { MobileMenu } from "./MobileMenu";
 
 export function Header() {
     const navigate = useNavigate();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+    // Verifica se existe um token salvo no navegador
+    const isLogged = !!localStorage.getItem("token");
 
     const scrollToSection = (id) => {
         setIsMobileMenuOpen(false);
@@ -16,13 +19,22 @@ export function Header() {
         }
     };
 
+    // Define para onde o botão vai mandar o usuário
+    const handleAuthAction = () => {
+        if (isLogged) {
+            navigate("/app");
+        } else {
+            navigate("/login");
+        }
+    };
+
     return (
         <>
             {/* HEADER SUPERIOR (Logo + Links Desktop) */}
             <header className="fixed top-0 left-0 right-0 z-40 bg-white/95 border-b border-slate-100 h-16 sm:h-20 transition-all">
                 <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 h-full flex items-center justify-between">
 
-                    {/* LOGO (Atualizada para formato redondo e delicado) */}
+                    {/* LOGO */}
                     <div
                         onClick={() => scrollToSection("inicio")}
                         className="flex items-center gap-3 cursor-pointer group"
@@ -40,7 +52,7 @@ export function Header() {
                         </div>
                     </div>
 
-                    {/* MENU DESKTOP (Suavizado) */}
+                    {/* MENU DESKTOP */}
                     <nav className="hidden md:flex items-center gap-8 text-md font-medium text-slate-500">
                         <button onClick={() => scrollToSection("inicio")} className="hover:text-blue-600 transition-colors">
                             Início
@@ -56,15 +68,24 @@ export function Header() {
                         </button>
                     </nav>
 
-                    {/* BOTÃO LOGIN DESKTOP (Utilizando o novo padrão redondo do seu Button) */}
+                    {/* BOTÃO DINÂMICO DE ACESSO */}
                     <Button
                         variant="neutra"
                         size="md"
-                        onClick={() => navigate("/login")}
+                        onClick={handleAuthAction}
                         className="hidden md:inline-flex"
                     >
-                        <LogIn className="w-4 h-4 text-blue-400" />
-                        <span>Acessar Sistema</span>
+                        {isLogged ? (
+                            <>
+                                <LayoutDashboard className="w-4 h-4 text-pink-600" />
+                                <span>Acessar Painel</span>
+                            </>
+                        ) : (
+                            <>
+                                <LogIn className="w-4 h-4 text-blue-400" />
+                                <span>Acessar Sistema</span>
+                            </>
+                        )}
                     </Button>
 
                 </div>
@@ -96,6 +117,8 @@ export function Header() {
                 isOpen={isMobileMenuOpen}
                 onClose={() => setIsMobileMenuOpen(false)}
                 onNavigateSection={scrollToSection}
+                isLogged={isLogged}
+                onAuthAction={handleAuthAction}
             />
         </>
     );

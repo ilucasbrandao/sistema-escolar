@@ -62,13 +62,6 @@ const isAuthenticated = () => !!localStorage.getItem("token");
 
 // 🏠 Redirecionador Inteligente da Raiz ("/")
 const RootRoute = () => {
-  if (isAuthenticated()) {
-    const user = getUser();
-    if (user.role === "responsavel") {
-      return <Navigate to="/meus-filhos" replace />;
-    }
-    return <Navigate to="/app" replace />;
-  }
   return <HomeInstitucional />;
 };
 
