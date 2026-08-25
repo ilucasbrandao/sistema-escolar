@@ -41,11 +41,11 @@ export default function Login() {
       if (user.role === "responsavel") {
         navigate("/meus-filhos", { replace: true });
       } else if (user.role === "professor") {
-        navigate("/meus-alunos", { replace: true });
+        navigate("/app/meus-alunos", { replace: true });
       } else if (user.role === "admin") {
-        navigate("/dashboard", { replace: true });
+        navigate("/app", { replace: true });
       } else {
-        navigate("/", { replace: true });
+        navigate("/app", { replace: true });
       }
     } catch (err) {
       if (err.response) {
