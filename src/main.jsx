@@ -8,7 +8,10 @@ import {
   Outlet
 } from "react-router-dom";
 
-// --- Importações das páginas ---
+// --- Importação da Landing Page Institucional ---
+import { HomeInstitucional } from "./pages/Home/index.jsx";
+
+// --- Importações das páginas do sistema ---
 import App from "./App.jsx";
 import Login from "./pages/Login/Login";
 
@@ -43,7 +46,7 @@ import MeusFilhos from './pages/MeusFilhos';
 import Diario from './pages/Diario';
 
 import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css'
+import 'react-toastify/dist/ReactToastify.css';
 import { Sidebar } from "./components/Sidebar.jsx";
 import { MobileHeader } from "./components/MobileHeader.jsx";
 import ListaAlunosDiario from "./pages/Diario/ListaAlunos.jsx";
@@ -80,26 +83,22 @@ const AdminLayout = () => {
 };
 
 // 2. LAYOUT APENAS PAIS
-// Proteção: Se for ADMIN/PROF, é expulso para o Dashboard.
 const ParentLayout = () => {
   if (!isAuthenticated()) return <Navigate to="/login" replace />;
 
   const user = getUser();
-  // 🚫 SE NÃO FOR PAI (Ex: Admin clicou num link errado), VOLTA PRO DASHBOARD.
   if (user.role !== 'responsavel') {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/app" replace />;
   }
 
-  return <Outlet />; // Renderiza a página limpa
+  return <Outlet />;
 };
 
-// 3. BLOQUEIO EXTRA: Só ADMIN pode acessar (Para Financeiro/Gestão)
-// Professores não passam aqui.
+// 3. BLOQUEIO EXTRA: Só ADMIN pode acessar
 const OnlyAdmin = ({ children }) => {
   const user = getUser();
   if (user.role !== 'admin') {
-    // Se professor tentar acessar financeiro, volta pra home dele
-    return <Navigate to="/" replace />;
+    return <Navigate to="/app" replace />;
   }
   return children;
 };
@@ -108,14 +107,18 @@ const OnlyAdmin = ({ children }) => {
 // 🛣️ ROTAS
 // =================================================================
 const router = createBrowserRouter([
+  // --- SITE INSTITUCIONAL PÚBLICO (Vitrine) ---
+  { path: "/", element: <HomeInstitucional /> },
+
+  // --- TELA DE LOGIN UNIFICADA ---
   { path: "/login", element: <Login /> },
 
   // --- ÁREA DE STAFF (Admin + Professores) ---
   {
-    path: "/",
+    path: "/app",
     element: <AdminLayout />,
     children: [
-      { path: "/", element: <App /> }, // Home
+      { path: "", element: <App /> }, // Painel Principal / Home do Sistema
       { path: "notificacoes", element: <Notificacoes /> },
 
       // Rota COMUM (Admin e Prof podem ver Diário)
@@ -133,7 +136,7 @@ const router = createBrowserRouter([
         ],
       },
 
-      // --- ÁREAS EXCLUSIVAS DE ADMIN (Protegidas com OnlyAdmin) ---
+      // --- ÁREAS EXCLUSIVAS DE ADMIN ---
       {
         path: "dashboard",
         element: <OnlyAdmin><Dashboard /></OnlyAdmin>
@@ -142,7 +145,6 @@ const router = createBrowserRouter([
         path: "relatorio",
         element: <OnlyAdmin><RelatorioMensal /></OnlyAdmin>
       },
-
       {
         path: "relatorios",
         element: <OnlyAdmin><Relatorios /></OnlyAdmin>,
@@ -150,7 +152,7 @@ const router = createBrowserRouter([
 
       {
         path: "professores",
-        element: <OnlyAdmin><Outlet /></OnlyAdmin>, // Protege todo o bloco
+        element: <OnlyAdmin><Outlet /></OnlyAdmin>,
         children: [
           { path: "", element: <Professores /> },
           { path: "cadastrar", element: <CadastroProfessor /> },
@@ -161,7 +163,7 @@ const router = createBrowserRouter([
       },
       {
         path: "lancamentos",
-        element: <OnlyAdmin><Outlet /></OnlyAdmin>, // Protege todo o bloco
+        element: <OnlyAdmin><Outlet /></OnlyAdmin>,
         children: [
           { path: "", element: <Lancamentos /> },
           { path: "receitas", element: <CadastroReceita /> },
@@ -171,8 +173,7 @@ const router = createBrowserRouter([
     ],
   },
 
-
-  // --- ÁREA DOS PAIS (Sem Sidebar) ---
+  // --- ÁREA DOS PAIS ---
   {
     element: <ParentLayout />,
     children: [

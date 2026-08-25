@@ -1,27 +1,47 @@
 import PropTypes from "prop-types";
 import clsx from "clsx";
 
-// -----------------
-// Container principal
-// -----------------
-export function Container({ children, padded = true, className, ...props }) {
+// ----------------------------------------------------------------------
+// Container Principal Reutilizável (Focado em Acolhimento)
+// ----------------------------------------------------------------------
+export function Container({
+    children,
+    padded = true,
+    variant = "card", // Options: 'card' (suave/pedagógico) | 'clean' (sem fundo/card)
+    fluid = false,    // Se true, ignora o max-w-7xl e ocupa a largura total
+    className,
+    cardClassName,
+    ...props
+}) {
     return (
         <div
             className={clsx(
-                "min-h-screen w-full bg-gradient-to-br from-orange-50 via-slate-50 to-emerald-50 p-4 sm:p-6 lg:p-8",
+                "w-full transition-all duration-300",
                 className
             )}
             {...props}
         >
-            <div className="mx-auto max-w-7xl w-full">
-                <div
-                    className={clsx(
-                        "w-full bg-white/60 border border-white/60 rounded-3xl shadow-xl backdrop-blur-md",
-                        padded && "p-5 sm:p-8 lg:p-10"
-                    )}
-                >
-                    {children}
-                </div>
+            <div
+                className={clsx(
+                    "mx-auto w-full",
+                    fluid ? "max-w-none" : "max-w-7xl"
+                )}
+            >
+                {variant === "card" ? (
+                    <div
+                        className={clsx(
+                            "w-full bg-white border border-slate-100 rounded-3xl shadow-sm shadow-slate-100/40 transition-all",
+                            padded && "p-5 sm:p-7 lg:p-10",
+                            cardClassName
+                        )}
+                    >
+                        {children}
+                    </div>
+                ) : (
+                    <div className={clsx(padded && "py-5 sm:py-7", cardClassName)}>
+                        {children}
+                    </div>
+                )}
             </div>
         </div>
     );
@@ -30,43 +50,70 @@ export function Container({ children, padded = true, className, ...props }) {
 Container.propTypes = {
     children: PropTypes.node.isRequired,
     padded: PropTypes.bool,
+    variant: PropTypes.oneOf(["card", "clean"]),
+    fluid: PropTypes.bool,
     className: PropTypes.string,
+    cardClassName: PropTypes.string,
 };
 
-export function Title({ children, level = 1, className }) {
+// ----------------------------------------------------------------------
+// Componente Tipográfico: Title (Didático e Fluido)
+// ----------------------------------------------------------------------
+export function Title({ children, level = 1, className, ...props }) {
     const Tag = `h${level}`;
+
+    // Estilos suavizados: pesos menores, tracking aberto e tons acolhedores
     const styles = {
-        1: "text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-800 tracking-tight mb-4 sm:mb-6",
-        2: "text-xl sm:text-2xl md:text-3xl font-semibold text-pink-700 mb-3 sm:mb-5",
-        3: "text-lg sm:text-xl md:text-2xl font-medium text-yellow-700 border-b-2 border-yellow-300 pb-2 mb-4",
+        1: "text-2xl sm:text-3xl md:text-4xl font-bold text-slate-800 tracking-tight leading-tight mb-4 sm:mb-5",
+        2: "text-xl sm:text-2xl md:text-3xl font-semibold text-slate-800 tracking-tight leading-snug mb-3 sm:mb-4",
+        3: "text-lg sm:text-xl font-semibold text-slate-700 border-b border-slate-100 pb-2.5 mb-4",
+        4: "text-base sm:text-lg font-semibold text-slate-600 mb-2.5",
     };
+
     return (
-        <Tag className={clsx(styles[level] || styles[1], className)}>
+        <Tag
+            className={clsx(styles[level] || styles[1], className)}
+            {...props}
+        >
             {children}
         </Tag>
     );
 }
+
 Title.propTypes = {
     children: PropTypes.node,
-    level: PropTypes.number,
+    level: PropTypes.oneOf([1, 2, 3, 4]),
     className: PropTypes.string,
 };
 
-export function Paragraph({ children, muted = false, className }) {
+// ----------------------------------------------------------------------
+// Componente Tipográfico: Paragraph (Leitura Confortável)
+// ----------------------------------------------------------------------
+export function Paragraph({ children, muted = false, size = "base", className, ...props }) {
+    const sizeStyles = {
+        sm: "text-xs sm:text-sm leading-relaxed tracking-wide",
+        base: "text-sm sm:text-base leading-relaxed tracking-wide",
+        lg: "text-base sm:text-lg leading-relaxed tracking-wide",
+    };
+
     return (
         <p
             className={clsx(
-                "text-sm sm:text-base md:text-lg leading-relaxed mb-4",
-                muted ? "text-slate-500" : "text-slate-700",
+                sizeStyles[size] || sizeStyles.base,
+                muted ? "text-slate-400 font-normal" : "text-slate-600 font-normal",
+                "mb-4 last:mb-0",
                 className
             )}
+            {...props}
         >
             {children}
         </p>
     );
 }
+
 Paragraph.propTypes = {
     children: PropTypes.node,
     muted: PropTypes.bool,
+    size: PropTypes.oneOf(["sm", "base", "lg"]),
     className: PropTypes.string,
 };
