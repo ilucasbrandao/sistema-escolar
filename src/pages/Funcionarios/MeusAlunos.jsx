@@ -28,7 +28,7 @@ export function MeusAlunosProfessor() {
 
                 // Chamada à API filtrando pelo ID do professor logado
                 // Exemplo: /api/app/alunos?professorId=${user.id}
-                const response = await fetch(`/api/app/alunos?professorId=${user.id}`, {
+                const response = await fetch(`/api/alunos?professorId=${user.id}`, {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("token")}`,
                     },
