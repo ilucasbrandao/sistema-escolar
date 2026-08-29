@@ -87,7 +87,7 @@ export default function VisualizarReceita() {
                     <strong>Valor:</strong> R$ {receita.valor}
                 </Paragraph>
                 <Paragraph>
-                    <strong>Data de Pagamento:</strong>{" "}
+                    <strong>Data de Pagamento:</strong>
                     {formatarDataLegivel(receita.data_pagamento)}
                 </Paragraph>
                 <Paragraph>
