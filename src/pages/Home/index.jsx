@@ -6,7 +6,7 @@ import { Localizacao } from "./components/Localizacao";
 import { Footer } from "./components/Footer";
 
 export function HomeInstitucional() {
-    const whatsappUrl = "https://wa.me/5588996357664?text=" + encodeURIComponent(
+    const whatsappUrl = "https://wa.me/5588997359736?text=" + encodeURIComponent(
         "Olá! Gostaria de agendar uma visita e saber mais informações sobre as matrículas no Espaço ao Pé da Letra."
     );
 
