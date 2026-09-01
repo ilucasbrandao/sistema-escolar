@@ -39,7 +39,7 @@ export function Header() {
             className="flex items-center gap-3 cursor-pointer group"
           >
             <img
-              src="/src/assets/logo.jpeg"
+              src="../../../assets/logo.jpeg"
               alt="Espaço ao Pé da Letra"
               className="h-10 sm:h-14 w-auto aspect-square object-cover rounded-full transition-transform duration-300 group-hover:scale-105"
               onError={(e) => {
