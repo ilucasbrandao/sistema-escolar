@@ -137,6 +137,14 @@ export default function App() {
         />
 
         <NavCard
+          title="Professores"
+          description="Gestão docente."
+          icon={Users}
+          colorClass="text-orange-500"
+          onClick={() => navigate("/app/professores")}
+        />
+
+        <NavCard
           title="Financeiro"
           description="Controle de caixa."
           icon={Wallet}
@@ -150,14 +158,6 @@ export default function App() {
           icon={TrendingUp}
           colorClass="text-purple-600"
           onClick={() => navigate("/app/dashboard")}
-        />
-
-        <NavCard
-          title="Professores"
-          description="Gestão docente."
-          icon={Users}
-          colorClass="text-orange-500"
-          onClick={() => navigate("/app/professores")}
         />
 
         <NavCard

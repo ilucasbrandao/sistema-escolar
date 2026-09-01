@@ -92,7 +92,7 @@ export function useReceitaForm(searchParams) {
 
       await api.post("/receitas", payload);
       toast.success("Pagamento registrado com sucesso! 💰");
-      navigate("/lancamentos");
+      navigate("/app/lancamentos");
     } catch (error) {
       toast.error(error.response?.data?.message || "Erro ao salvar.");
     } finally {

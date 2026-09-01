@@ -40,7 +40,7 @@ export function useDespesaForm(searchParams) {
   useEffect(() => {
     async function carregarDadosIniciais() {
       try {
-        const res = await api.get("/app/professores");
+        const res = await api.get("/professores");
         setProfessores(res.data);
 
         // --- LÓGICA DE AUTO-SELEÇÃO ---
@@ -136,7 +136,7 @@ export function useDespesaForm(searchParams) {
 
       await api.post("/despesa", payload);
       toast.success("Despesa lançada com sucesso!");
-      navigate("/lancamentos");
+      navigate("/app/lancamentos");
     } catch (error) {
       console.error("Erro:", error);
       toast.error("Erro ao salvar despesa.");
