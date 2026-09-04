@@ -5,8 +5,12 @@ import {
   createBrowserRouter,
   RouterProvider,
   Navigate,
-  Outlet
+  Outlet,
 } from "react-router-dom";
+
+// Contextos
+import { AuthProvider } from "./context/AuthContext.jsx";
+import { NotificationProvider } from "./context/NotificationContext.jsx";
 
 // --- Importação da Landing Page Institucional ---
 import { HomeInstitucional } from "./pages/Home/index.jsx";
@@ -29,6 +33,7 @@ import { EditarFuncionario } from "./pages/Funcionarios/EditarFuncionário.jsx";
 
 // Funcionários - Meus Alunos
 import { MeusAlunosProfessor } from "./pages/Funcionarios/MeusAlunos.jsx";
+import { AvaliacaoProfessor } from "./pages/AvaliacaoProfessor/AvaliacaoProfessor.jsx";
 
 // Gestão
 import { Lancamentos } from "./pages/Gestao/index.jsx";
@@ -41,15 +46,14 @@ import DetalheDespesa from "./pages/Gestao/DetalheDespesa.jsx";
 import { Dashboard } from "./pages/Dashboard/index.jsx";
 import RelatorioMensal from "./pages/Dashboard/RelatorioMensal.jsx";
 import { Notificacoes } from "./pages/Notificacao/Notificacoes.jsx";
-import { NotificationProvider } from "./context/NotificationContext";
 import Relatorios from "./pages/Relatorios/index.jsx";
 
 // Pais & Diário
-import MeusFilhos from './pages/MeusFilhos';
-import Diario from './pages/Diario';
+import MeusFilhos from "./pages/MeusFilhos";
+import Diario from "./pages/Diario";
 
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { Sidebar } from "./components/Sidebar.jsx";
 import { MobileHeader } from "./components/MobileHeader.jsx";
 import ListaAlunosDiario from "./pages/Diario/ListaAlunos.jsx";
@@ -68,7 +72,7 @@ const RootRoute = () => {
 // Redirecionador Inteligente de Entrada do App (/app)
 const AppHomeRedirect = () => {
   const user = getUser();
-  if (user.role === 'professor') {
+  if (user.role === "professor") {
     return <Navigate to="/app/meus-alunos" replace />;
   }
   return <App />;
@@ -81,13 +85,16 @@ const AdminLayout = () => {
   if (!isAuthenticated()) return <Navigate to="/login" replace />;
 
   const user = getUser();
-  if (user.role === 'responsavel') {
+  if (user.role === "responsavel") {
     return <Navigate to="/meus-filhos" replace />;
   }
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden">
-      <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+      <Sidebar
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+      />
       <div className="flex-1 flex flex-col h-screen w-full md:ml-64 transition-all duration-300">
         <MobileHeader onOpenMenu={() => setIsMobileMenuOpen(true)} />
         <main className="flex-1 flex flex-col overflow-x-hidden overflow-y-auto bg-slate-50">
@@ -103,7 +110,7 @@ const ParentLayout = () => {
   if (!isAuthenticated()) return <Navigate to="/login" replace />;
 
   const user = getUser();
-  if (user.role !== 'responsavel') {
+  if (user.role !== "responsavel") {
     return <Navigate to="/app" replace />;
   }
 
@@ -113,7 +120,7 @@ const ParentLayout = () => {
 // 3. BLOQUEIO EXTRA: Só ADMIN pode acessar
 const OnlyAdmin = ({ children }) => {
   const user = getUser();
-  if (user.role !== 'admin') {
+  if (user.role !== "admin") {
     return <Navigate to="/app" replace />;
   }
   return children;
@@ -123,7 +130,6 @@ const OnlyAdmin = ({ children }) => {
 // 🛣️ ROTAS
 // =================================================================
 const router = createBrowserRouter([
-
   // --- SITE INSTITUCIONAL / REDIRECIONADOR INTELIGENTE DA RAIZ ---
   { path: "/", element: <RootRoute /> },
 
@@ -140,8 +146,8 @@ const router = createBrowserRouter([
 
       // Rota Exclusiva de Acompanhamento do Professor
       { path: "meus-alunos", element: <MeusAlunosProfessor /> },
+      { path: "avaliacao/:alunoId", element: <AvaliacaoProfessor /> },
 
-      // Rotas do Diário
       { path: "diario-classe", element: <ListaAlunosDiario /> },
       { path: "diario/:id", element: <Diario /> },
 
@@ -151,39 +157,76 @@ const router = createBrowserRouter([
         children: [
           { path: "", element: <Alunos /> },
           { path: ":id", element: <VisualizarDados /> },
-          { path: "cadastrar", element: <OnlyAdmin><CadastroAlunos /></OnlyAdmin> },
-          { path: "editar/:id", element: <OnlyAdmin><EditarAluno /></OnlyAdmin> },
+          {
+            path: "cadastrar",
+            element: (
+              <OnlyAdmin>
+                <CadastroAlunos />
+              </OnlyAdmin>
+            ),
+          },
+          {
+            path: "editar/:id",
+            element: (
+              <OnlyAdmin>
+                <EditarAluno />
+              </OnlyAdmin>
+            ),
+          },
         ],
       },
 
       // Áreas Exclusivas de Admin
       {
         path: "dashboard",
-        element: <OnlyAdmin><Dashboard /></OnlyAdmin>
+        element: (
+          <OnlyAdmin>
+            <Dashboard />
+          </OnlyAdmin>
+        ),
       },
       {
         path: "relatorio",
-        element: <OnlyAdmin><RelatorioMensal /></OnlyAdmin>
+        element: (
+          <OnlyAdmin>
+            <RelatorioMensal />
+          </OnlyAdmin>
+        ),
       },
       {
         path: "relatorios",
-        element: <OnlyAdmin><Relatorios /></OnlyAdmin>,
+        element: (
+          <OnlyAdmin>
+            <Relatorios />
+          </OnlyAdmin>
+        ),
       },
 
       {
         path: "professores",
-        element: <OnlyAdmin><Outlet /></OnlyAdmin>,
+        element: (
+          <OnlyAdmin>
+            <Outlet />
+          </OnlyAdmin>
+        ),
         children: [
           { path: "", element: <Professores /> },
           { path: "cadastrar", element: <CadastroProfessor /> },
           { path: ":id", element: <VisualizarDadosFuncionario /> },
           { path: "editar/:id", element: <EditarFuncionario /> },
-          { path: ":professorId/despesas/:despesaId", element: <DetalheDespesa /> },
+          {
+            path: ":professorId/despesas/:despesaId",
+            element: <DetalheDespesa />,
+          },
         ],
       },
       {
         path: "lancamentos",
-        element: <OnlyAdmin><Outlet /></OnlyAdmin>,
+        element: (
+          <OnlyAdmin>
+            <Outlet />
+          </OnlyAdmin>
+        ),
         children: [
           { path: "", element: <Lancamentos /> },
           { path: "receitas", element: <CadastroReceita /> },
@@ -199,15 +242,17 @@ const router = createBrowserRouter([
     children: [
       { path: "/meus-filhos", element: <MeusFilhos /> },
       { path: "/meus-filhos/diario/:id", element: <Diario /> },
-    ]
-  }
+    ],
+  },
 ]);
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <NotificationProvider>
-      <RouterProvider router={router} />
-      <ToastContainer position="top-right" autoClose={3000} theme="colored" />
-    </NotificationProvider>
-  </StrictMode>
+    <AuthProvider>
+      <NotificationProvider>
+        <RouterProvider router={router} />
+        <ToastContainer position="top-right" autoClose={3000} theme="colored" />
+      </NotificationProvider>
+    </AuthProvider>
+  </StrictMode>,
 );

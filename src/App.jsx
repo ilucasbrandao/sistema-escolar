@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "./services/api";
+import { useAuth } from "./context/AuthContext";
 import {
   Users,
   GraduationCap,
@@ -23,6 +24,7 @@ dayjs.locale("pt-br");
 
 export default function App() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [resumo, setResumo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -31,6 +33,7 @@ export default function App() {
   const saudacao =
     hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
   const dataHoje = dayjs().format("dddd, D [de] MMMM");
+  const primeiroNome = user?.nome ? user.nome.split(" ")[0] : "Equipe";
 
   useEffect(() => {
     let isMounted = true;
@@ -62,14 +65,14 @@ export default function App() {
 
   return (
     <Container className="bg-slate-50/50 min-h-screen pb-10 px-4 sm:px-6 lg:px-8 pt-6">
-      {/* --- CABEÇALHO --- */}
+      {/* --- CABEÇALHO COM SAUDAÇÃO DINÂMICA --- */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-12">
         <div className="flex-1">
           <p className="text-blue-600 font-semibold text-xs sm:text-sm uppercase tracking-wide mb-1 capitalize">
             {dataHoje}
           </p>
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-800 tracking-tight">
-            {saudacao}, <span className="text-pink-700">Julianne</span>.
+            {saudacao}, <span className="text-pink-700">{primeiroNome}</span>.
           </h1>
           <p className="text-slate-500 mt-2 text-sm sm:text-base lg:text-lg max-w-md">
             Gestão simplificada e eficiente do Espaço.
@@ -100,7 +103,7 @@ export default function App() {
         </div>
       </div>
 
-      {/* --- BARRA DE PESQUISA --- */}
+      {/* --- BARRA DE PESQUISA --- *
       <form
         onSubmit={handleSearchSubmit}
         className="relative w-full lg:max-w-2xl mb-8 sm:mb-12 group"
@@ -125,6 +128,7 @@ export default function App() {
           </button>
         )}
       </form>
+      /}
 
       {/* --- GRID DE MÓDULOS --- */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 mb-12">
