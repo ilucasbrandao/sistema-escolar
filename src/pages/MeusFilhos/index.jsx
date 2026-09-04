@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
+import Footer from "../../components/Footer";
 import {
   LogOut,
   User,
@@ -8,7 +9,7 @@ import {
   Camera,
   GraduationCap,
   CalendarDays,
-  MessageCircle
+  MessageCircle,
 } from "lucide-react";
 
 // IMPORTANDO AS CONFIGURAÇÕES ESTÁTICAS
@@ -22,9 +23,12 @@ const MarketingBanner = () => {
 
   const handleAction = () => {
     if (banner.link) {
-      window.open(banner.link, '_blank');
+      window.open(banner.link, "_blank");
     } else {
-      window.open(`https://wa.me/${whatsapp}?text=Olá, gostaria de saber sobre: ${banner.titulo}`, '_blank');
+      window.open(
+        `https://wa.me/${whatsapp}?text=Olá, gostaria de saber sobre: ${banner.titulo}`,
+        "_blank",
+      );
     }
   };
 
@@ -37,9 +41,7 @@ const MarketingBanner = () => {
             Destaque
           </span>
           <h3 className="text-xl font-bold mb-1">{banner.titulo}</h3>
-          <p className="text-indigo-100 text-sm max-w-md">
-            {banner.mensagem}
-          </p>
+          <p className="text-indigo-100 text-sm max-w-md">{banner.mensagem}</p>
         </div>
         <button
           onClick={handleAction}
@@ -85,7 +87,6 @@ export default function MeusFilhos() {
       // Recarrega a lista para pegar a nova URL
       const { data } = await api.get("/app/alunos/meus-filhos");
       setFilhos(data);
-
     } catch (error) {
       console.error("Erro ao enviar foto:", error);
       alert("Erro ao atualizar a foto. Tente novamente.");
@@ -101,7 +102,7 @@ export default function MeusFilhos() {
     async function loadFilhos() {
       try {
         setLoading(true);
-        const { data } = await api.get("/app/alunos/meus-filhos");
+        const { data } = await api.get("/alunos/meus-filhos");
         setFilhos(data);
       } catch (error) {
         if (error.response?.status === 401) {
@@ -150,9 +151,15 @@ export default function MeusFilhos() {
 
           <div className="flex items-center gap-4">
             <div className="hidden md:block text-right pr-4 border-r border-slate-200">
-              <p className="text-sm font-bold text-slate-700">Olá, {user.nome?.split(" ")[0]}</p>
+              <p className="text-sm font-bold text-slate-700">
+                Olá, {user.nome?.split(" ")[0]}
+              </p>
             </div>
-            <button onClick={handleLogout} className="p-2 text-slate-400 hover:text-red-600 transition" title="Sair">
+            <button
+              onClick={handleLogout}
+              className="p-2 text-slate-400 hover:text-red-600 transition"
+              title="Sair"
+            >
               <LogOut size={20} />
             </button>
           </div>
@@ -175,9 +182,16 @@ export default function MeusFilhos() {
         ) : filhos.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-3xl shadow-sm border border-dashed border-slate-300">
             <User className="text-slate-300 w-16 h-16 mx-auto mb-4" />
-            <h3 className="text-lg font-bold text-slate-700">Nenhum aluno encontrado</h3>
-            <p className="text-slate-500 text-sm mt-2">Entre em contato com a secretaria.</p>
-            <button onClick={openSecretaria} className="mt-6 px-6 py-2 bg-cyan-600 text-white rounded-full text-sm font-medium hover:bg-cyan-700 transition">
+            <h3 className="text-lg font-bold text-slate-700">
+              Nenhum aluno encontrado
+            </h3>
+            <p className="text-slate-500 text-sm mt-2">
+              Entre em contato com a secretaria.
+            </p>
+            <button
+              onClick={openSecretaria}
+              className="mt-6 px-6 py-2 bg-cyan-600 text-white rounded-full text-sm font-medium hover:bg-cyan-700 transition"
+            >
               Falar com Secretaria
             </button>
           </div>
@@ -204,7 +218,9 @@ export default function MeusFilhos() {
                           src={`${filho.foto_url}?t=${new Date().getTime()}`}
                           alt={filho.nome}
                           className="w-full h-full object-cover"
-                          onError={(e) => { e.target.src = "https://placehold.co/100?text=Foto"; }} // Fallback simples
+                          onError={(e) => {
+                            e.target.src = "https://placehold.co/100?text=Foto";
+                          }} // Fallback simples
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-slate-400">
@@ -232,7 +248,12 @@ export default function MeusFilhos() {
 
                   {/* DADOS */}
                   <div className="flex-1 pt-1">
-                    <h3 className="text-lg font-bold text-slate-800 line-clamp-1" title={filho.nome}>{filho.nome}</h3>
+                    <h3
+                      className="text-lg font-bold text-slate-800 line-clamp-1"
+                      title={filho.nome}
+                    >
+                      {filho.nome}
+                    </h3>
                     <div className="mt-2 space-y-1.5">
                       <p className="text-xs font-medium text-slate-500 flex items-center gap-2 bg-slate-50 py-1 px-2 rounded-lg w-fit">
                         <GraduationCap size={14} className="text-cyan-600" />
@@ -269,9 +290,7 @@ export default function MeusFilhos() {
         )}
       </main>
 
-      <footer className="max-w-5xl mx-auto px-6 py-8 text-center text-slate-400 text-xs">
-        <p>&copy; {new Date().getFullYear()} {SCHOOL_INFO.nome}.</p>
-      </footer>
+      <Footer />
     </div>
   );
 }
