@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import { useCadastroAluno } from "../../hooks/useCadastroAluno";
 
 // Componentes Reutilizáveis
@@ -8,133 +10,139 @@ import { FormCard } from "../../components/FormCard";
 import { inputBaseClass } from "../../components/InputBaseClass";
 
 // Ícones
-import {
-    ChevronLeftIcon,
-    Save,
-    User,
-    Users,
-    CreditCard,
-    FileText,
-    Sparkles,
-    Loader2
-} from "lucide-react";
+import { ArrowRight, Check, FileText, Loader2 } from "lucide-react";
+import { Breadcrumb, CARD } from "../../components/PaginaForm";
 
 // Sub-seções
 import { SectionAluno } from "./components/FormSections/SectionAluno";
 import { SectionResponsavel } from "./components/FormSections/SectionResponsavel";
 import { SectionFinanceiro } from "./components/FormSections/SectionFinanceiro";
 
+const PASSOS = ["Aluno", "Responsável", "Financeiro"];
+
 export default function CadastroAlunos() {
     const navigate = useNavigate();
     const { formData, handleChange, handleSubmit, isLoading, hoje } = useCadastroAluno();
+    const [passo, setPasso] = useState(0);
+
+    const validarPasso = () => {
+        if (passo === 0) {
+            if (!formData.nome?.trim()) { toast.warn("Informe o nome do aluno."); return false; }
+            if (!formData.serie) { toast.warn("Selecione a série."); return false; }
+            if (!formData.turno) { toast.warn("Selecione o turno."); return false; }
+        }
+        if (passo === 1 && !formData.responsavel?.trim()) {
+            toast.warn("Informe o nome do responsável.");
+            return false;
+        }
+        return true;
+    };
+
+    const aoEnviar = (e) => {
+        if (passo < 2) {
+            e.preventDefault();
+            if (validarPasso()) setPasso((p) => p + 1);
+            return;
+        }
+        handleSubmit(e);
+    };
+
+    const regra = (titulo, texto) => (
+        <div className="flex gap-3 py-3 border-b border-slate-100 last:border-0">
+            <Check className="w-[18px] h-[18px] text-blue-500 mt-0.5 shrink-0" strokeWidth={3} />
+            <div>
+                <b className="text-sm text-slate-800">{titulo}</b>
+                <p className="text-sm text-slate-500 leading-5">{texto}</p>
+            </div>
+        </div>
+    );
 
     return (
-        <Container className="pb-24">
-            {/* Header com Navegação Limpa */}
-            <header className="flex items-center justify-between mb-8 pb-4 border-b border-slate-100">
-                <div className="flex items-center gap-3">
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => navigate("/app/alunos")}
-                        className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
-                    >
-                        <ChevronLeftIcon className="w-5 h-5" />
-                    </Button>
-                    <div>
-                        <Title level={2} className="!mb-0 text-2xl font-bold text-slate-800">
-                            Nova Matrícula
-                        </Title>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                            Preencha as informações necessárias para registrar o estudante
-                        </p>
-                    </div>
-                </div>
-
-                {/* Badge do Plano Selecionado */}
-                <div className="hidden sm:flex items-center gap-2 bg-blue-50 border border-blue-100 px-3.5 py-1.5 rounded-full">
-                    <Sparkles className="w-4 h-4 text-blue-600" />
-                    <span className="text-xs font-semibold text-blue-700 capitalize">
-                        Plano: {formData.plano || "Padrão"}
-                    </span>
-                </div>
+        <Container>
+            <header className="mb-6">
+                <Breadcrumb itens={[{ rotulo: "Alunos", to: "/app/alunos" }, { rotulo: "Novo" }]} />
+                <Title level={1} className="!mb-1">Nova matrícula</Title>
+                <p className="text-slate-500">Três passos rápidos. Você pode voltar a qualquer momento.</p>
             </header>
 
-            {/* Atalhos Rápidos/Ancoragem de Seções */}
-            <div className="max-w-4xl mx-auto mb-6 hidden md:grid grid-cols-4 gap-3 text-xs font-medium text-slate-500">
-                <div className="flex items-center gap-2 bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
-                    <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg"><User className="w-4 h-4" /></div>
-                    <span>1. Dados do Aluno</span>
-                </div>
-                <div className="flex items-center gap-2 bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
-                    <div className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg"><Users className="w-4 h-4" /></div>
-                    <span>2. Responsável</span>
-                </div>
-                <div className="flex items-center gap-2 bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
-                    <div className="p-1.5 bg-purple-50 text-purple-600 rounded-lg"><CreditCard className="w-4 h-4" /></div>
-                    <span>3. Financeiro</span>
-                </div>
-                <div className="flex items-center gap-2 bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
-                    <div className="p-1.5 bg-slate-100 text-slate-600 rounded-lg"><FileText className="w-4 h-4" /></div>
-                    <span>4. Observações</span>
-                </div>
-            </div>
+            <ol className="flex flex-wrap items-center gap-y-3 gap-x-4 mb-6">
+                {PASSOS.map((nome, i) => {
+                    const atual = i === passo;
+                    const feito = i < passo;
+                    return (
+                        <li key={nome} className="flex items-center gap-4">
+                            <button
+                                type="button"
+                                onClick={() => i < passo && setPasso(i)}
+                                className="flex items-center gap-2.5"
+                                disabled={i > passo}
+                            >
+                                <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-extrabold ${atual ? "bg-blue-500 text-white" : feito ? "bg-[#E3F4EA] text-[#1F7A52]" : "bg-slate-200 text-slate-500"}`}>
+                                    {feito ? <Check className="w-4 h-4" strokeWidth={3} /> : i + 1}
+                                </span>
+                                <span className={`text-[15px] ${atual ? "font-extrabold text-slate-800" : "font-semibold text-slate-500"}`}>{nome}</span>
+                            </button>
+                            {i < PASSOS.length - 1 && <span className="hidden sm:block w-10 h-0.5 bg-slate-200" />}
+                        </li>
+                    );
+                })}
+            </ol>
 
-            <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl mx-auto">
-                {/* Seções Componentizadas */}
-                <SectionAluno formData={formData} handleChange={handleChange} hoje={hoje} />
+            <form onSubmit={aoEnviar} className="flex flex-col lg:flex-row gap-5 items-start">
+                <div className="w-full lg:flex-[2] min-w-0 flex flex-col gap-5">
+                    {passo === 0 && <SectionAluno formData={formData} handleChange={handleChange} hoje={hoje} />}
+                    {passo === 1 && <SectionResponsavel formData={formData} handleChange={handleChange} />}
+                    {passo === 2 && (
+                        <>
+                            <SectionFinanceiro formData={formData} handleChange={handleChange} />
+                            <FormCard title="Observações pedagógicas e restrições" icon={FileText} iconColor="bg-slate-100 text-slate-600">
+                                <textarea
+                                    name="observacao"
+                                    value={formData.observacao}
+                                    onChange={handleChange}
+                                    rows={3}
+                                    className={`${inputBaseClass} resize-y min-h-[90px]`}
+                                    placeholder="Alergias, restrições alimentares, dificuldades de aprendizagem ou observações gerais..."
+                                />
+                            </FormCard>
+                        </>
+                    )}
 
-                <SectionResponsavel formData={formData} handleChange={handleChange} />
-
-                <SectionFinanceiro formData={formData} handleChange={handleChange} />
-
-                {/* Observações Finais */}
-                <FormCard title="Observações Pedagógicas & Restrições" icon={FileText} iconColor="bg-slate-100 text-slate-600">
-                    <textarea
-                        name="observacao"
-                        value={formData.observacao}
-                        onChange={handleChange}
-                        rows={3}
-                        className={`${inputBaseClass} resize-y min-h-[90px]`}
-                        placeholder="Alergias, restrições alimentares, dificuldades de aprendizagem ou observações gerais..."
-                    />
-                </FormCard>
-
-                {/* Footer Flutuante/Sticky para facilidade de envio */}
-                <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 p-4 z-40 shadow-lg">
-                    <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+                    <div className="flex flex-wrap justify-between gap-3">
                         <Button
                             type="button"
                             variant="ghost"
-                            onClick={() => navigate("/app/alunos")}
-                            className="hidden sm:inline-flex text-slate-600 hover:bg-slate-300"
+                            onClick={() => (passo === 0 ? navigate("/app/alunos") : setPasso((p) => p - 1))}
                         >
-                            Descartar e Voltar
+                            {passo === 0 ? "Cancelar" : "Voltar"}
                         </Button>
-
-                        <div className="flex items-center gap-3">
-
-
-                            <Button
-                                type="submit"
-                                disabled={isLoading}
-                                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-blue-200 transition flex items-center gap-2 min-w-[200px] justify-center"
-                            >
-                                {isLoading ? (
-                                    <>
-                                        <Loader2 className="w-5 h-5 animate-spin" />
-                                        <span>Salvando...</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <Save className="w-5 h-5" />
-                                        <span>Finalizar Matrícula</span>
-                                    </>
-                                )}
-                            </Button>
-                        </div>
+                        <Button type="submit" size="lg" disabled={isLoading} className="sm:min-w-[260px]">
+                            {passo < 2 ? (
+                                <>
+                                    <span>Continuar para {PASSOS[passo + 1].toLowerCase()}</span>
+                                    <ArrowRight className="w-5 h-5" />
+                                </>
+                            ) : isLoading ? (
+                                <>
+                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                    <span>Salvando...</span>
+                                </>
+                            ) : (
+                                <>
+                                    <Check className="w-5 h-5" />
+                                    <span>Finalizar matrícula</span>
+                                </>
+                            )}
+                        </Button>
                     </div>
                 </div>
+
+                <aside className={`${CARD} w-full lg:flex-1 lg:max-w-sm p-5 sm:p-6`}>
+                    <h2 className="text-lg font-extrabold text-brown mb-1">Como funciona</h2>
+                    {regra("Primeira cobrança", "A data da matrícula é o primeiro vencimento.")}
+                    {regra("Tolerância", "3 dias depois do vencimento antes de contar como atraso.")}
+                    {regra("Acesso do responsável", "No plano Premium, o e-mail e a senha inicial (data de nascimento do aluno, AAAAMMDD) são criados junto.")}
+                </aside>
             </form>
         </Container>
     );

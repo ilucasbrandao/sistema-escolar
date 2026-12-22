@@ -47,6 +47,7 @@ import { Dashboard } from "./pages/Dashboard/index.jsx";
 import RelatorioMensal from "./pages/Dashboard/RelatorioMensal.jsx";
 import { Notificacoes } from "./pages/Notificacao/Notificacoes.jsx";
 import Relatorios from "./pages/Relatorios/index.jsx";
+import Acessos from "./pages/Acessos/index.jsx";
 
 // Pais & Diário
 import MeusFilhos from "./pages/MeusFilhos";
@@ -194,6 +195,14 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: "acessos",
+        element: (
+          <OnlyAdmin>
+            <Acessos />
+          </OnlyAdmin>
+        ),
+      },
+      {
         path: "relatorios",
         element: (
           <OnlyAdmin>
@@ -231,6 +240,8 @@ const router = createBrowserRouter([
           { path: "", element: <Lancamentos /> },
           { path: "receitas", element: <CadastroReceita /> },
           { path: "despesas", element: <CadastroDespesa /> },
+          { path: "receitas/:receitaId", element: <VisualizarReceita /> },
+          { path: "despesas/:despesaId", element: <DetalheDespesa /> },
         ],
       },
     ],

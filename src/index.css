@@ -1,5 +1,114 @@
 @import "tailwindcss";
 
+/*
+  ===========================================================
+  Identidade visual (v2) — tokens do sistema
+  Tudo que o sistema já usa como blue/cyan/indigo/slate passa a
+  seguir a paleta da marca, sem precisar editar tela por tela.
+  Para trocar a escola (versão comercial), basta trocar estes valores.
+  ===========================================================
+*/
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Marca */
+  --color-brand: #4aa3b8; /* azul da logo (uso decorativo) */
+  --color-brown: #5a3a1e; /* títulos e menu */
+  --color-cream: #f9f5ef; /* fundo das telas */
+  --color-sidebar: #3b2814; /* menu lateral */
+
+  /* Primária: azul-petróleo (escurecida para passar no contraste) */
+  --color-blue-50: #eaf4f6;
+  --color-blue-100: #d3e8ec;
+  --color-blue-200: #a9d1d9;
+  --color-blue-300: #7bb6c3;
+  --color-blue-400: #4aa3b8;
+  --color-blue-500: #1f7a8c;
+  --color-blue-600: #186676;
+  --color-blue-700: #145665;
+  --color-blue-800: #104652;
+  --color-blue-900: #0c353e;
+  --color-blue-950: #08252b;
+
+  /* cyan, sky e indigo seguem a mesma escala (uma cor de destaque só) */
+  --color-cyan-50: #eaf4f6;
+  --color-cyan-100: #d3e8ec;
+  --color-cyan-200: #a9d1d9;
+  --color-cyan-300: #7bb6c3;
+  --color-cyan-400: #4aa3b8;
+  --color-cyan-500: #1f7a8c;
+  --color-cyan-600: #186676;
+  --color-cyan-700: #145665;
+  --color-cyan-800: #104652;
+  --color-cyan-900: #0c353e;
+  --color-sky-50: #eaf4f6;
+  --color-sky-100: #d3e8ec;
+  --color-sky-200: #a9d1d9;
+  --color-sky-300: #7bb6c3;
+  --color-sky-400: #4aa3b8;
+  --color-sky-500: #1f7a8c;
+  --color-sky-600: #186676;
+  --color-sky-700: #145665;
+  --color-indigo-50: #eaf4f6;
+  --color-indigo-100: #d3e8ec;
+  --color-indigo-200: #a9d1d9;
+  --color-indigo-300: #7bb6c3;
+  --color-indigo-400: #4aa3b8;
+  --color-indigo-500: #1f7a8c;
+  --color-indigo-600: #186676;
+  --color-indigo-700: #145665;
+
+  /* Neutros quentes (substituem o slate frio) */
+  --color-slate-50: #f9f5ef;
+  --color-slate-100: #f0e9dc;
+  --color-slate-200: #e9e1d5;
+  --color-slate-300: #d8ccba;
+  --color-slate-400: #9c8f81;
+  --color-slate-500: #6b5f54;
+  --color-slate-600: #574b40;
+  --color-slate-700: #44382d;
+  --color-slate-800: #2a2118;
+  --color-slate-900: #1c150f;
+
+  /* Estados: tons escuros o bastante para texto branco e texto sobre claro */
+  --color-emerald-500: #238257;
+  --color-emerald-600: #1f7a52;
+  --color-emerald-700: #17613f;
+  --color-rose-500: #c2403a;
+  --color-rose-600: #a8322b;
+  --color-rose-700: #8c2822;
+  --color-amber-700: #8a5300;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-slate-800);
+    font-family: var(--font-sans);
+  }
+  /* foco visível em tudo que se clica (teclado) */
+  :focus-visible {
+    outline: 2px solid var(--color-blue-500);
+    outline-offset: 2px;
+  }
+  /* botões e campos com área de toque confortável no celular */
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* evita o zoom automático do iPhone */
+  }
+  @media (min-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 15px;
+    }
+  }
+}
+
 @media print {
     .print\:hidden {
         display: none !important;

@@ -1,13 +1,5 @@
 import { useState, useEffect } from "react";
-import { Container } from "../../../components/Container";
-import {
-  Heart,
-  ShieldCheck,
-  Target,
-  ChevronLeft,
-  ChevronRight,
-  Sparkles,
-} from "lucide-react";
+import { Heart, ShieldCheck, Target, ChevronLeft, ChevronRight } from "lucide-react";
 
 import foto1 from "../../../assets/sobreNos/alunos.jpeg";
 import foto2 from "../../../assets/sobreNos/alunos2.jpeg";
@@ -27,184 +19,71 @@ const images = [
   { url: foto7, alt: "Alunos estudando" },
 ];
 
+const VALORES = [
+  { icone: Heart, titulo: "Acolhimento", texto: "Ambiente seguro e afetivo, onde a criança se sente em casa." },
+  { icone: Target, titulo: "Foco individual", texto: "Atenção ao ritmo e às necessidades de cada aluno." },
+  { icone: ShieldCheck, titulo: "Confiança", texto: "Famílias acompanham a evolução e falam direto com a equipe." },
+];
+
 export function SobreNos() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const prevSlide = () => setCurrentIndex((p) => (p === 0 ? images.length - 1 : p - 1));
+  const nextSlide = () => setCurrentIndex((p) => (p === images.length - 1 ? 0 : p + 1));
 
-  const prevSlide = () => {
-    setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
-  };
-
-  const nextSlide = () => {
-    setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-  };
-
-  // Troca automática de imagens sem re-renderizar o timer
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-    }, 5000);
-
+    const timer = setInterval(() => setCurrentIndex((p) => (p === images.length - 1 ? 0 : p + 1)), 5000);
     return () => clearInterval(timer);
   }, []);
 
   return (
-    <section
-      id="sobre"
-      className="relative min-h-screen w-full flex items-center justify-center overflow-hidden py-20 sm:py-24 bg-slate-900 border-t border-slate-800/80"
-    >
-      {/* Elementos decorativos de fundo */}
-      <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-blue-600/10 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -right-24 w-80 h-80 rounded-full bg-emerald-600/10 blur-3xl pointer-events-none" />
+    <section id="sobre" className="bg-white py-16 sm:py-24">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 flex flex-col gap-10">
+        <div className="max-w-2xl">
+          <h2 className="text-3xl sm:text-4xl leading-tight font-extrabold text-brown">Uma rotina leve e acolhedora</h2>
+          <p className="mt-3 text-lg leading-relaxed text-slate-600">
+            O Espaço ao Pé da Letra nasceu do desejo de transformar o momento dos estudos em uma experiência mais leve, produtiva e acolhedora. Cada aluno tem o seu ritmo, e nossa equipe acompanha de perto: tarefas, preparação para provas e desenvolvimento da autonomia.
+          </p>
+        </div>
 
-      <Container variant="clear">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* CONTEÚDO */}
-          <div className="lg:col-span-6 space-y-7">
-            {/* Label */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/80 border border-slate-700/80 backdrop-blur-md shadow-sm">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              <span className="text-xs sm:text-sm font-semibold tracking-wide text-blue-400">
-                Nossa história & propósito
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {VALORES.map((v) => (
+            <div key={v.titulo} className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_2px_rgba(58,40,20,.06),0_8px_24px_rgba(58,40,20,.05)] p-6 flex flex-col gap-3">
+              <span className="w-12 h-12 rounded-[14px] bg-blue-50 text-blue-700 flex items-center justify-center">
+                <v.icone className="w-6 h-6" />
               </span>
+              <b className="text-[19px] text-brown">{v.titulo}</b>
+              <span className="text-[15px] leading-6 text-slate-600">{v.texto}</span>
             </div>
+          ))}
+        </div>
 
-            {/* Título */}
-            <div className="space-y-4">
-              <h3 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1.1] tracking-tight">
-                Aprender também pode ser uma experiência
-                <span className="text-blue-400"> leve e acolhedora.</span>
-              </h3>
-              <div className="w-16 h-1 rounded-full bg-amber-400" />
-            </div>
-
-            {/* Texto */}
-            <div className="space-y-4 max-w-xl">
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                O
-                <strong className="font-semibold text-white">
-                  Espaço ao Pé da Letra
-                </strong>
-                nasceu do desejo de transformar o momento dos estudos em uma
-                experiência mais leve, produtiva e acolhedora.
-              </p>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Entendemos que cada aluno possui seu próprio ritmo de
-                aprendizagem. Por isso, oferecemos acompanhamento próximo,
-                respeitando suas necessidades e valorizando cada conquista.
-              </p>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Nossa equipe auxilia nas tarefas escolares, preparação para
-                provas e desenvolvimento da autonomia e da disciplina nos
-                estudos.
-              </p>
-            </div>
-
-            {/* DIFERENCIAIS */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-              {/* Acolhimento */}
-              <div className="group p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 backdrop-blur-md hover:border-rose-500/50 hover:bg-slate-800 hover:-translate-y-1 transition-all duration-300">
-                <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-500/10 mb-3">
-                  <Heart className="w-5 h-5 text-rose-400" />
-                </div>
-                <h4 className="font-semibold text-sm text-white">
-                  Acolhimento
-                </h4>
-                <p className="text-xs mt-1.5 text-slate-400 leading-relaxed">
-                  Ambiente seguro e afetivo.
-                </p>
-              </div>
-
-              {/* Foco Individual */}
-              <div className="group p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 backdrop-blur-md hover:border-blue-500/50 hover:bg-slate-800 hover:-translate-y-1 transition-all duration-300">
-                <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-blue-500/10 mb-3">
-                  <Target className="w-5 h-5 text-blue-400" />
-                </div>
-                <h4 className="font-semibold text-sm text-white">
-                  Foco Individual
-                </h4>
-                <p className="text-xs mt-1.5 text-slate-400 leading-relaxed">
-                  Atenção ao ritmo de cada aluno.
-                </p>
-              </div>
-
-              {/* Confiança */}
-              <div className="group p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 backdrop-blur-md hover:border-emerald-500/50 hover:bg-slate-800 hover:-translate-y-1 transition-all duration-300">
-                <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-500/10 mb-3">
-                  <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                </div>
-                <h4 className="font-semibold text-sm text-white">Confiança</h4>
-                <p className="text-xs mt-1.5 text-slate-400 leading-relaxed">
-                  Acompanhamento contínuo.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* GALERIA */}
-          <div className="lg:col-span-6 flex justify-center">
-            <div className="relative w-full max-w-lg">
-              {/* Moldura decorativa */}
-              <div className="absolute -top-4 -right-4 w-full h-full rounded-[2rem] bg-blue-500/10 border border-blue-500/20 rotate-2 pointer-events-none" />
-              <div className="absolute -bottom-4 -left-4 w-full h-full rounded-[2rem] bg-amber-500/10 border border-amber-500/20 -rotate-2 pointer-events-none" />
-
-              {/* Container das Imagens */}
-              <div className="relative w-full h-[380px] sm:h-[450px] rounded-[2rem] overflow-hidden bg-slate-800/80 border border-slate-700 shadow-2xl group">
-                {images.map((img, index) => (
-                  <div
-                    key={index}
-                    className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                      index === currentIndex
-                        ? "opacity-100 pointer-events-auto"
-                        : "opacity-0 pointer-events-none"
-                    }`}
-                  >
-                    <img
-                      src={img.url}
-                      alt={img.alt}
-                      className="w-full h-full object-cover scale-105"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-950/80 to-transparent" />
-                  </div>
-                ))}
-
-                {/* Botão anterior */}
-                <button
-                  onClick={prevSlide}
-                  aria-label="Imagem anterior"
-                  className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full bg-slate-900/80 text-white border border-slate-700 shadow-lg backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-slate-800"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-
-                {/* Botão próximo */}
-                <button
-                  onClick={nextSlide}
-                  aria-label="Próxima imagem"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full bg-slate-900/80 text-white border border-slate-700 shadow-lg backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-slate-800"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-
-                {/* Indicadores (Dots) */}
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-2 rounded-full bg-slate-950/60 border border-slate-800 backdrop-blur-md">
-                  {images.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setCurrentIndex(index)}
-                      aria-label={`Ir para foto ${index + 1}`}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
-                        index === currentIndex
-                          ? "w-6 bg-blue-400"
-                          : "w-1.5 bg-slate-600 hover:bg-slate-400"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
+        <div className="relative w-full max-w-4xl mx-auto h-[300px] sm:h-[420px] rounded-3xl overflow-hidden bg-slate-100 shadow-[0_8px_24px_rgba(58,40,20,.12)] group">
+          {images.map((img, index) => (
+            <img
+              key={index}
+              src={img.url}
+              alt={img.alt}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${index === currentIndex ? "opacity-100" : "opacity-0"}`}
+            />
+          ))}
+          <button onClick={prevSlide} aria-label="Imagem anterior" className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-md hover:bg-white">
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button onClick={nextSlide} aria-label="Próxima imagem" className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-md hover:bg-white">
+            <ChevronRight className="w-5 h-5" />
+          </button>
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-2 rounded-full bg-white/80">
+            {images.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentIndex(index)}
+                aria-label={`Ir para foto ${index + 1}`}
+                className={`h-1.5 rounded-full transition-all ${index === currentIndex ? "w-6 bg-blue-500" : "w-1.5 bg-slate-400"}`}
+              />
+            ))}
           </div>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

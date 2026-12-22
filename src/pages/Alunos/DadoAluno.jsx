@@ -1,314 +1,675 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import api from "../../services/api";
+import { toast } from "react-toastify";
 import dayjs from "dayjs";
-import { formatarParaBRL } from "../../utils/format";
-
-// Componentes
-import { Button } from "../../components/Button";
-import { Container, Title } from "../../components/Container";
 import {
-    ChevronLeftIcon,
-    Eye,
-    Calendar,
-    Phone,
-    User,
-    Mail,
-    CreditCard,
-    X,
-    Banknote,
-    BookOpen,
-    Crown,
-    MessageCircle
+  BookOpen,
+  Camera,
+  ChevronRight,
+  CreditCard,
+  Copy,
+  KeyRound,
+  MessageCircle,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Trash2,
+  UserX,
 } from "lucide-react";
+import api from "../../services/api";
+import { formatarParaBRL } from "../../utils/format";
+import { Button } from "../../components/Button";
+import { Container } from "../../components/Container";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
 
-// --- Subcomponentes ---
+const CARD =
+  "bg-white rounded-2xl border border-slate-200 shadow-[0_1px_2px_rgba(58,40,20,.06),0_8px_24px_rgba(58,40,20,.05)]";
 
-const StatusBadge = ({ status }) => {
-    const styles = status === "ativo"
-        ? "bg-green-100 text-green-700 border-green-200"
-        : "bg-red-100 text-red-700 border-red-200";
-
-    return (
-        <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide border ${styles}`}>
-            {status}
-        </span>
-    );
+const TONS = {
+  ok: "bg-[#E3F4EA] text-[#1F7A52]",
+  bad: "bg-[#FBE7E4] text-[#A8322B]",
+  warn: "bg-[#FDF1DC] text-[#8A5300]",
+  info: "bg-blue-50 text-blue-700",
+  mute: "bg-slate-100 text-slate-600",
 };
 
-// --- Modal de Pagamento ---
-const PaymentModal = ({ isOpen, onClose, data, onSendWhatsapp }) => {
-    if (!isOpen || !data) return null;
-
-    const anoRef = data.ano_referencia || dayjs(data.data_pagamento).format('YYYY');
-
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in">
-                <div className="bg-slate-100 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
-                    <h3 className="font-bold text-slate-700">Detalhe do Pagamento</h3>
-                    <button onClick={onClose} className="p-1 hover:bg-slate-200 rounded-full transition"><X className="w-5 h-5 text-slate-500" /></button>
-                </div>
-                <div className="p-6 space-y-4">
-                    <div className="flex justify-between border-b pb-2">
-                        <span className="text-gray-500">Referência</span>
-                        <span className="font-medium capitalize">{data.mes_referencia} / {anoRef}</span>
-                    </div>
-                    <div className="flex justify-between border-b pb-2">
-                        <span className="text-gray-500">Valor Pago</span>
-                        <span className="font-bold text-green-600">{formatarParaBRL(data.valor)}</span>
-                    </div>
-                    <div className="flex justify-between border-b pb-2">
-                        <span className="text-gray-500">Data Pagamento</span>
-                        <span className="font-medium">{data.data_pagamento ? dayjs(data.data_pagamento).format("DD/MM/YYYY") : "-"}</span>
-                    </div>
-
-                    <div className="pt-4 flex gap-3">
-                        <Button onClick={onClose} variant="secondary" className="flex-1">Fechar</Button>
-                        <Button
-                            onClick={() => onSendWhatsapp(data)}
-                            className="flex-1 bg-green-500 hover:bg-green-600 text-white border-none"
-                        >
-                            <MessageCircle className="w-4 h-4 mr-2" /> Enviar Recibo
-                        </Button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-// --- Auxiliares ---
-function formatarDataLegivel(dataISO) {
-    if (!dataISO) return "—";
-    return dayjs(dataISO).format("DD/MM/YYYY");
-}
-function idadeEmAnos(dataNascimentoISO) {
-    if (!dataNascimentoISO) return "-";
-    return dayjs().diff(dayjs(dataNascimentoISO), 'year');
-}
-const InfoRow = ({ icon: Icon, label, value }) => (
-    <div className="flex items-start gap-3">
-        <div className="p-2 bg-slate-50 rounded-lg text-slate-500"><Icon className="w-4 h-4" /></div>
-        <div><p className="text-xs text-slate-400 font-medium uppercase">{label}</p><p className="text-sm text-slate-700 font-medium break-all">{value || "—"}</p></div>
-    </div>
+const Chip = ({ children, tom = "mute" }) => (
+  <span
+    className={`inline-flex items-center rounded-full px-2.5 py-1 text-[13px] font-bold ${TONS[tom]}`}
+  >
+    {children}
+  </span>
 );
 
-// --- Componente Principal ---
+const InfoRow = ({ label, value }) => (
+  <div className="flex items-start justify-between gap-4 py-3 border-b border-slate-100 last:border-0">
+    <span className="text-sm font-semibold text-slate-500 shrink-0">
+      {label}
+    </span>
+    <span className="text-[15px] font-semibold text-slate-800 text-right break-words min-w-0">
+      {value || "—"}
+    </span>
+  </div>
+);
+
+const dia = (iso) =>
+  iso ? dayjs(String(iso).split("T")[0]).format("DD/MM/YYYY") : "—";
+const anosDe = (iso) =>
+  iso ? dayjs().diff(dayjs(String(iso).split("T")[0]), "year") : null;
+
+// Diálogo simples (confirmação e resultado da redefinição de senha)
+function Dialogo({ aberto, titulo, children, acoes }) {
+  if (!aberto) return null;
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={titulo}
+    >
+      <div className="w-full max-w-md rounded-[20px] bg-white p-6 sm:p-8 shadow-[0_24px_64px_rgba(42,33,24,0.25)] flex flex-col gap-4">
+        <h3 className="text-xl font-extrabold text-brown">{titulo}</h3>
+        <div className="text-[15px] text-slate-600 leading-relaxed">
+          {children}
+        </div>
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-1">
+          {acoes}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function VisualizarDados() {
-    const navigate = useNavigate();
-    const { id } = useParams();
-    const [student, setStudent] = useState(null);
-    const [movimentacoes, setMovimentacoes] = useState([]);
-    const [selectedPayment, setSelectedPayment] = useState(null);
-    const [ultimoAcesso, setUltimoAcesso] = useState(null);
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const inputFoto = useRef(null);
+  const [student, setStudent] = useState(null);
+  const [movimentacoes, setMovimentacoes] = useState([]);
+  const [ultimoAcesso, setUltimoAcesso] = useState(null);
+  const [situacao, setSituacao] = useState(null);
+  const [atraso, setAtraso] = useState(null);
+  const [aba, setAba] = useState("resumo");
+  const [erro, setErro] = useState("");
+  const [enviandoFoto, setEnviandoFoto] = useState(false);
+  const [confirmaSenha, setConfirmaSenha] = useState(false);
+  const [resetando, setResetando] = useState(false);
+  const [senhaTemp, setSenhaTemp] = useState(null);
+  const [dialogoCadastro, setDialogoCadastro] = useState(null); // 'status' | 'excluir'
+  const [processandoCadastro, setProcessandoCadastro] = useState(false);
 
-    useEffect(() => {
-        async function getStudentById() {
-            try {
-                const { data } = await api.get(`/alunos/${id}`);
-                setStudent(data);
-                setMovimentacoes(data.movimentacoes || []);
-                const acesso = data.responsaveis_alunos?.[0]?.responsavel?.ultimo_acesso;
-                setUltimoAcesso(acesso);
+  const carregar = useCallback(async () => {
+    try {
+      const { data } = await api.get(`/alunos/${id}`);
+      setStudent(data);
+      setMovimentacoes(data.movimentacoes || []);
+      setUltimoAcesso(
+        data.responsaveis_alunos?.[0]?.responsavel?.ultimo_acesso,
+      );
+    } catch (error) {
+      console.error("Erro:", error);
+      setErro(
+        error.response?.data?.message || "Não foi possível carregar o aluno.",
+      );
+    }
+  }, [id]);
 
-            } catch (error) { console.error("Erro:", error); }
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
+
+  // Situação da mensalidade do mês (só a administração tem acesso ao dashboard)
+  useEffect(() => {
+    const alvo = Number(id);
+    api
+      .get("/dashboard")
+      .then(({ data }) => {
+        const devedor = (data.inadimplentes || []).find((a) => a.id === alvo);
+        if (devedor) {
+          setSituacao({ texto: "Em atraso", tom: "bad" });
+          setAtraso(devedor);
         }
-        getStudentById();
-    }, [id]);
+        else if ((data.em_tolerancia || []).some((a) => a.id === alvo))
+          setSituacao({ texto: "Em tolerância", tom: "warn" });
+        else if ((data.pagos_ids || []).includes(alvo))
+          setSituacao({ texto: "Mensalidade em dia", tom: "ok" });
+      })
+      .catch(() => {
+        setSituacao(null);
+        setAtraso(null);
+      });
+  }, [id]);
 
-    const handleSendReceipt = (payment) => {
-        if (!student.telefone) {
-            alert("O aluno não possui telefone cadastrado.");
-            return;
-        }
-
-        const anoRef = payment.ano_referencia || dayjs(payment.data_pagamento).format('YYYY');
-        const phone = student.telefone.replace(/\D/g, '');
-
-        const message = `Olá, *${student.responsavel}*! \n\nConfirmamos o recebimento do pagamento referente ao aluno(a) *${student.nome}*.\n\n💰 Valor: *${formatarParaBRL(payment.valor)}*\n📅 Referência: *${payment.mes_referencia}/${anoRef}*\n✅ Status: Pago\n\nAtenciosamente,\n*Espaço Ao Pé da Letra*`;
-
-        const url = `https://wa.me/55${phone}?text=${encodeURIComponent(message)}`;
-        window.open(url, '_blank');
-    };
-
-    if (!student) return <div className="p-8 text-center text-gray-500">Carregando perfil...</div>;
-
-    const isPremium = student.plano === 'premium';
-
-    return (
-        <Container>
-            {/* Navegação */}
-            <div className="flex items-center justify-between mb-8">
-                <Button onClick={() => navigate("/app/alunos")} variant="ghost" className="text-gray-600 pl-0 hover:bg-transparent hover:text-blue-600 transition">
-                    <ChevronLeftIcon className="w-5 h-5 mr-1" /> Voltar para lista
-                </Button>
-                <div className="text-right">
-                    <span className="text-xs text-gray-400 uppercase font-bold">Matrícula</span>
-                    <p className="text-lg font-mono text-gray-700">#{student.id.toString().padStart(4, '0')}</p>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-                {/* COLUNA 1: Cartão do Aluno */}
-                <div className="lg:col-span-1 space-y-6">
-                    <div className={`bg-white rounded-2xl shadow-sm p-6 relative overflow-hidden ${isPremium ? 'border-2 border-amber-400 ring-4 ring-amber-50' : 'border border-slate-100'}`}>
-                        <div className={`absolute top-0 left-0 w-full h-2 ${isPremium ? 'bg-gradient-to-r from-amber-300 to-yellow-500' : 'bg-gradient-to-r from-blue-500 to-cyan-400'}`}></div>
-
-                        {isPremium && (
-                            <div className="absolute top-4 right-4 animate-pulse">
-                                <Crown className="text-amber-500 fill-amber-100 w-6 h-6" />
-                            </div>
-                        )}
-
-                        <div className="flex flex-col items-center text-center mb-6 mt-2">
-
-                            {/* --- ÁREA DA FOTO DO ALUNO --- */}
-                            {student.foto_url ? (
-                                // Se tiver foto (vinda do app dos pais)
-                                <div className={`w-24 h-24 rounded-full mb-4 border-4 shadow-sm overflow-hidden flex items-center justify-center bg-slate-50 ${isPremium ? 'border-amber-200' : 'border-white'}`}>
-                                    <img
-                                        src={student.foto_url}
-                                        alt={student.nome}
-                                        className="w-full h-full object-cover"
-                                    // Adiciona um timestamp falso se quiser evitar cache: src={`${student.foto_url}?t=${Date.now()}`}
-                                    />
-                                </div>
-                            ) : (
-                                // Se NÃO tiver foto (Mostra inicial)
-                                <div className={`w-24 h-24 rounded-full flex items-center justify-center text-3xl font-bold mb-4 border-4 shadow-sm ${isPremium ? 'bg-amber-50 text-amber-600 border-amber-200' : 'bg-slate-100 text-slate-500 border-white'}`}>
-                                    {student.nome.charAt(0)}
-                                </div>
-                            )}
-                            {/* ----------------------------- */}
-
-                            <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-                                {student.nome}
-                            </h2>
-
-                            {isPremium && (
-                                <span className="mt-1 mb-2 px-3 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold uppercase tracking-wider border border-amber-200 flex items-center gap-1">
-                                    <Crown size={10} className="fill-current" /> Aluno Premium
-                                </span>
-                            )}
-
-                            <p className="text-sm text-gray-500">{student.serie}</p>
-                            <p className="text-sm text-gray-500 mb-3">Vencimento: {student.dia_vencimento}</p>
-                            <div className="flex items-center justify-center gap-1.5 mt-1 mb-3">
-                                <Eye size={14} className="text-slate-400" />
-                                <span className="text-[11px] font-medium text-slate-500">
-                                    Visto por último: {ultimoAcesso
-                                        ? dayjs(ultimoAcesso).format("DD/MM [às] HH:mm")
-                                        : "Nunca acessou"}
-                                </span>
-                            </div>
-
-                            <StatusBadge status={student.status} />
-                        </div>
-
-                        <div className="space-y-4 border-t border-slate-100 pt-6">
-                            <InfoRow icon={User} label="Responsável" value={student.responsavel} />
-                            <InfoRow icon={Mail} label="Email" value={student.email_responsavel || "N/A"} />
-                            <InfoRow icon={Phone} label="Contato" value={student.telefone} />
-                            <InfoRow icon={Calendar} label="Nascimento" value={`${formatarDataLegivel(student.data_nascimento)} (${idadeEmAnos(student.data_nascimento)} anos)`} />
-                            <InfoRow icon={Calendar} label="Matrícula" value={formatarDataLegivel(student.data_matricula)} />
-                        </div>
-
-                        <div className="w-full mt-6 pt-6 border-t border-slate-100">
-                            <Button
-                                onClick={() => navigate(`/app/diario/${id}`)}
-                                className={`w-full text-white flex justify-center items-center gap-2 shadow-sm transition-all ${isPremium ? 'bg-amber-500 hover:bg-amber-600' : 'bg-indigo-600 hover:bg-indigo-700'}`}
-                            >
-                                <BookOpen size={20} />
-                                Abrir Diário Escolar
-                            </Button>
-                            <p className="text-xs text-center text-gray-400 mt-2">
-                                Ver histórico e lançar feedbacks
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-6 text-white shadow-lg">
-                        <div className="flex items-center gap-3 mb-2 opacity-80">
-                            <CreditCard className="w-5 h-5" />
-                            <span className="text-sm font-medium uppercase tracking-wider">Plano {isPremium ? "Premium" : "Mensal"}</span>
-                        </div>
-                        <p className="text-3xl font-bold">{formatarParaBRL(student.valor_mensalidade)}</p>
-                        <p className="text-sm text-slate-400 mt-1">Vencimento todo dia {student.dia_vencimento || '05'}</p>
-                    </div>
-                </div>
-
-                {/* COLUNA 2: Histórico */}
-                <div className="lg:col-span-2">
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 min-h-[500px]">
-                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-                            <Title level={3} className="!mb-0">Histórico de Pagamentos</Title>
-                            <Button onClick={() => navigate(`/lancamentos/receitas?alunoId=${student.id}`)} className="bg-green-600 hover:bg-green-700 text-white flex gap-2 w-full sm:w-auto justify-center">
-                                <Banknote className="w-4 h-4" /> Novo Pagamento
-                            </Button>
-                        </div>
-
-                        {movimentacoes.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center h-64 text-gray-400 bg-slate-50 rounded-lg border-2 border-dashed border-slate-200">
-                                <CreditCard className="w-12 h-12 mb-2 opacity-50" />
-                                <p>Nenhum pagamento registrado.</p>
-                            </div>
-                        ) : (
-                            <div className="overflow-x-auto rounded-lg border border-slate-200">
-                                <table className="w-full text-sm text-left whitespace-nowrap">
-                                    <thead className="bg-slate-50 text-slate-500 uppercase font-medium">
-                                        <tr>
-                                            <th className="px-4 py-3">Referência</th>
-                                            <th className="px-4 py-3">Valor</th>
-                                            <th className="px-4 py-3 text-center">Situação</th>
-                                            <th className="px-4 py-3 text-right">Ações</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-100">
-                                        {movimentacoes.map((mov) => (
-                                            <tr key={mov.id || mov.id_mensalidade} className="hover:bg-slate-50 transition group">
-                                                <td className="px-4 py-3 font-medium text-slate-700">
-                                                    <span className="capitalize">{mov.mes_referencia}</span>
-                                                    <span className="text-slate-400"> / {mov.ano_referencia || dayjs(mov.data_pagamento).format('YYYY')}</span>
-                                                </td>
-                                                <td className="px-4 py-3 text-slate-600">{formatarParaBRL(mov.valor)}</td>
-                                                <td className="px-4 py-3 text-center">
-                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-700">
-                                                        <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>Pago
-                                                    </span>
-                                                </td>
-                                                <td className="px-4 py-3 text-right flex justify-end gap-1">
-                                                    <button
-                                                        onClick={(e) => { e.stopPropagation(); handleSendReceipt(mov); }}
-                                                        className="text-slate-400 hover:text-green-600 transition p-2 bg-slate-50 hover:bg-green-50 rounded-lg"
-                                                        title="Enviar Recibo no WhatsApp"
-                                                    >
-                                                        <MessageCircle className="w-4 h-4" />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => setSelectedPayment(mov)}
-                                                        className="text-slate-400 hover:text-blue-600 transition p-2 bg-slate-50 hover:bg-blue-50 rounded-lg"
-                                                        title="Ver Detalhes"
-                                                    >
-                                                        <Eye className="w-4 h-4" />
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </div>
-            <PaymentModal
-                isOpen={!!selectedPayment}
-                onClose={() => setSelectedPayment(null)}
-                data={selectedPayment}
-                onSendWhatsapp={handleSendReceipt}
-            />
-        </Container>
+  const abrirWhatsapp = (texto) => {
+    if (!student.telefone) {
+      toast.warn("O aluno não possui telefone cadastrado.");
+      return;
+    }
+    const phone = student.telefone.replace(/\D/g, "");
+    window.open(
+      `https://wa.me/55${phone}${texto ? `?text=${encodeURIComponent(texto)}` : ""}`,
+      "_blank",
     );
+  };
+
+  const enviarRecibo = (pagamento) => {
+    const anoRef =
+      pagamento.ano_referencia ||
+      dayjs(pagamento.data_pagamento).format("YYYY");
+    abrirWhatsapp(
+      `Olá, *${student.responsavel}*! \n\nConfirmamos o recebimento do pagamento referente ao aluno(a) *${student.nome}*.\n\n💰 Valor: *${formatarParaBRL(pagamento.valor)}*\n📅 Referência: *${pagamento.mes_referencia}/${anoRef}*\n✅ Status: Pago\n\nAtenciosamente,\n*Espaço Ao Pé da Letra*`,
+    );
+  };
+
+  const trocarFoto = async (e) => {
+    const arquivo = e.target.files?.[0];
+    e.target.value = "";
+    if (!arquivo) return;
+    if (arquivo.size > 5 * 1024 * 1024)
+      return toast.warn("A foto deve ter no máximo 5MB.");
+    const formData = new FormData();
+    formData.append("foto", arquivo);
+    try {
+      setEnviandoFoto(true);
+      await api.patch(`/alunos/${id}/foto`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      toast.success("Foto atualizada.");
+      await carregar();
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Não foi possível atualizar a foto.",
+      );
+    } finally {
+      setEnviandoFoto(false);
+    }
+  };
+
+  const alterarStatusAluno = async () => {
+    const novo = student.status === "ativo" ? "inativo" : "ativo";
+    try {
+      setProcessandoCadastro(true);
+      await api.patch(`/alunos/${id}/status`, { status: novo });
+      toast.success(
+        novo === "inativo" ? "Aluno inativado." : "Aluno reativado.",
+      );
+      setDialogoCadastro(null);
+      await carregar();
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Não foi possível alterar a situação do aluno.",
+      );
+    } finally {
+      setProcessandoCadastro(false);
+    }
+  };
+
+  const excluirAluno = async () => {
+    try {
+      setProcessandoCadastro(true);
+      await api.delete(`/alunos/${id}`);
+      toast.success("Cadastro excluído.");
+      navigate("/app/alunos");
+    } catch (error) {
+      setDialogoCadastro(null);
+      toast.error(
+        error.response?.data?.message ||
+          "Não foi possível excluir. Alunos com mensalidades registradas devem ser apenas inativados.",
+      );
+    } finally {
+      setProcessandoCadastro(false);
+    }
+  };
+
+  const redefinirSenha = async () => {
+    try {
+      setResetando(true);
+      const { data } = await api.post("/usuarios/redefinir-senha", {
+        email: student.email_responsavel,
+      });
+      setConfirmaSenha(false);
+      setSenhaTemp(data.acesso);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Não foi possível redefinir a senha.",
+      );
+    } finally {
+      setResetando(false);
+    }
+  };
+
+  if (erro) {
+    return (
+      <Container>
+        <p className="text-slate-600">{erro}</p>
+      </Container>
+    );
+  }
+  if (!student) {
+    return (
+      <Container>
+        <p className="text-slate-400 animate-pulse">Carregando perfil…</p>
+      </Container>
+    );
+  }
+
+  const premium = student.plano === "premium";
+  const ativo = student.status === "ativo";
+  const anos = anosDe(student.data_nascimento);
+  const professor = student.professores_alunos?.[0]?.professor?.nome;
+  const turnoHorario = [student.turno, student.horario_atendimento]
+    .filter(Boolean)
+    .join(" · ");
+  const nascimento = student.data_nascimento
+    ? `${dia(student.data_nascimento)}${anos != null ? ` · ${anos} anos` : ""}`
+    : "";
+
+  const linhaMensalidade = (mov) => {
+    const idMov = mov.id_mensalidade ?? mov.id;
+    const ano = mov.ano_referencia || dayjs(mov.data_pagamento).format("YYYY");
+    return (
+      <li key={idMov} className="flex items-center gap-3 sm:gap-4 py-3">
+        <div className="w-20 font-extrabold text-brown tabular-nums">
+          {String(mov.mes_referencia).padStart(2, "0")}/{ano}
+        </div>
+        <div className="flex-1 min-w-0 text-sm text-slate-500 truncate">
+          Pago em {dia(mov.data_pagamento)}
+        </div>
+        <b className="tabular-nums text-slate-800">
+          {formatarParaBRL(mov.valor)}
+        </b>
+        <span className="hidden sm:block w-24 text-right">
+          <Chip tom="ok">Pago</Chip>
+        </span>
+        <button
+          type="button"
+          onClick={() => enviarRecibo(mov)}
+          aria-label="Enviar recibo pelo WhatsApp"
+          className="h-11 w-11 flex items-center justify-center rounded-lg text-slate-500 hover:bg-[#E3F4EA] hover:text-[#1F7A52]"
+        >
+          <MessageCircle className="w-5 h-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate(`/app/lancamentos/receitas/${idMov}`)}
+          aria-label="Ver detalhes da mensalidade"
+          className="h-11 w-11 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+      </li>
+    );
+  };
+
+  const linhaAtraso = atraso && (
+    <li key="atraso" className="flex items-center gap-3 sm:gap-4 py-3">
+      <div className="w-20 font-extrabold text-brown tabular-nums">
+        {dayjs().format("MM/YYYY")}
+      </div>
+      <div className="flex-1 min-w-0 text-sm text-slate-500 truncate">
+        Venceu em {dayjs(String(atraso.vencimento).split("T")[0]).format("DD/MM")}
+        {" · "}
+        {atraso.dias_atraso} dia{atraso.dias_atraso !== 1 ? "s" : ""}
+      </div>
+      <b className="tabular-nums text-slate-800">
+        {formatarParaBRL(atraso.valor_mensalidade)}
+      </b>
+      <span className="hidden sm:block w-24 text-right">
+        <Chip tom="bad">Em atraso</Chip>
+      </span>
+    </li>
+  );
+
+  const blocoMensalidades = (lista, titulo) => (
+    <section className={`${CARD} p-5 sm:p-6`}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+        <h2 className="text-lg font-extrabold text-brown">{titulo}</h2>
+        <Button
+          onClick={() =>
+            navigate(`/app/lancamentos/receitas?alunoId=${student.id}`)
+          }
+        >
+          <Plus className="w-5 h-5" /> Lançar mensalidade
+        </Button>
+      </div>
+      {lista.length === 0 && !atraso ? (
+        <div className="flex flex-col items-center justify-center py-12 text-slate-400 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200">
+          <CreditCard className="w-10 h-10 mb-2 opacity-60" />
+          <p>Nenhum pagamento registrado.</p>
+        </div>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {linhaAtraso}
+          {lista.map(linhaMensalidade)}
+        </ul>
+      )}
+    </section>
+  );
+
+  return (
+    <Container>
+      <nav className="text-sm font-semibold text-slate-500 mb-4">
+        <button
+          type="button"
+          onClick={() => navigate("/app/alunos")}
+          className="hover:text-blue-600"
+        >
+          Alunos
+        </button>
+        <span className="mx-1.5">/</span>
+        <span className="text-slate-800">{student.nome}</span>
+      </nav>
+
+      {/* Cabeçalho */}
+      <section
+        className={`${CARD} p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-6 mb-5`}
+      >
+        <div className="flex items-center gap-5 flex-1 min-w-0">
+          <div className="relative shrink-0">
+            {student.foto_url ? (
+              <img
+                src={student.foto_url}
+                alt={`Foto de ${student.nome}`}
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover bg-slate-100"
+              />
+            ) : (
+              <span className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center text-3xl sm:text-4xl font-extrabold">
+                {student.nome.charAt(0).toUpperCase()}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => inputFoto.current?.click()}
+              disabled={enviandoFoto}
+              aria-label="Trocar foto do aluno"
+              className="absolute -right-0.5 -bottom-0.5 w-9 h-9 rounded-full bg-white border border-slate-300 flex items-center justify-center text-brown hover:bg-slate-50 disabled:opacity-50"
+            >
+              <Camera className="w-[18px] h-[18px]" />
+            </button>
+            <input
+              ref={inputFoto}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={trocarFoto}
+            />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-brown leading-tight break-words">
+              {student.nome}
+            </h1>
+            <div className="flex flex-wrap gap-2 mt-2.5">
+              <Chip tom={ativo ? "ok" : "bad"}>
+                {ativo ? "Ativo" : "Inativo"}
+              </Chip>
+              {student.serie && <Chip>{student.serie}</Chip>}
+              {student.turno && <Chip>{turnoHorario}</Chip>}
+              {premium && <Chip tom="info">Premium</Chip>}
+              {situacao && <Chip tom={situacao.tom}>{situacao.texto}</Chip>}
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button
+            variant="outline"
+            onClick={() => navigate(`/app/diario/${id}`)}
+          >
+            <BookOpen className="w-5 h-5" /> Abrir diário
+          </Button>
+          <Button variant="pastelBlue" onClick={() => abrirWhatsapp("")}>
+            <MessageCircle className="w-5 h-5" /> Falar com responsável
+          </Button>
+          <Button onClick={() => navigate(`/app/alunos/editar/${id}`)}>
+            <Pencil className="w-5 h-5" /> Editar cadastro
+          </Button>
+        </div>
+      </section>
+
+      {/* Abas */}
+      <div
+        className="flex gap-1 sm:gap-2 border-b border-slate-300 mb-5 overflow-x-auto overflow-y-hidden"
+        role="tablist"
+      >
+        {[
+          { id: "resumo", rotulo: "Resumo" },
+          { id: "mensalidades", rotulo: "Mensalidades" },
+          { id: "cadastro", rotulo: "Cadastro completo" },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={aba === t.id}
+            onClick={() => setAba(t.id)}
+            className={`px-4 py-3 text-[15px] whitespace-nowrap border-b-[3px] transition ${
+              aba === t.id
+                ? "border-blue-500 text-blue-700 font-extrabold"
+                : "border-transparent text-slate-500 font-semibold hover:text-slate-800"
+            }`}
+          >
+            {t.rotulo}
+          </button>
+        ))}
+      </div>
+
+      {aba === "resumo" && (
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+            <section className={`${CARD} p-5 sm:p-6`}>
+              <h2 className="text-lg font-extrabold text-brown mb-1">
+                Dados do aluno
+              </h2>
+              <InfoRow label="Nascimento" value={nascimento} />
+              <InfoRow label="Série" value={student.serie} />
+              <InfoRow label="Turno e horário" value={turnoHorario} />
+              <InfoRow label="Professor" value={professor} />
+              <InfoRow label="Matrícula" value={dia(student.data_matricula)} />
+            </section>
+            <section className={`${CARD} p-5 sm:p-6`}>
+              <h2 className="text-lg font-extrabold text-brown mb-1">
+                Responsável e acesso
+              </h2>
+              <InfoRow label="Nome" value={student.responsavel} />
+              <InfoRow label="Telefone" value={student.telefone} />
+              <InfoRow
+                label="E-mail de acesso"
+                value={student.email_responsavel}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
+                <span className="text-sm text-slate-500">
+                  Último acesso:{" "}
+                  {ultimoAcesso
+                    ? dayjs(ultimoAcesso).format("DD/MM [às] HH:mm")
+                    : "nunca acessou"}
+                </span>
+                {student.email_responsavel && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setConfirmaSenha(true)}
+                  >
+                    <KeyRound className="w-4 h-4" /> Redefinir senha
+                  </Button>
+                )}
+              </div>
+            </section>
+          </div>
+          {blocoMensalidades(
+            movimentacoes.slice(0, 4),
+            "Mensalidades recentes",
+          )}
+          {movimentacoes.length > 4 && (
+            <button
+              type="button"
+              onClick={() => setAba("mensalidades")}
+              className="mt-3 text-sm font-bold text-blue-700 hover:underline"
+            >
+              Ver todas as {movimentacoes.length} mensalidades
+            </button>
+          )}
+        </>
+      )}
+
+      {aba === "mensalidades" &&
+        blocoMensalidades(movimentacoes, "Mensalidades recebidas")}
+
+      {aba === "cadastro" && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <section className={`${CARD} p-5 sm:p-6`}>
+            <h2 className="text-lg font-extrabold text-brown mb-1">Aluno</h2>
+            <InfoRow label="Nome completo" value={student.nome} />
+            <InfoRow label="Nascimento" value={nascimento} />
+            <InfoRow label="Série" value={student.serie} />
+            <InfoRow label="Turno e horário" value={turnoHorario} />
+            <InfoRow label="Professor" value={professor} />
+            <InfoRow label="Situação" value={ativo ? "Ativo" : "Inativo"} />
+            <InfoRow
+              label="Matrícula"
+              value={`#${String(student.id).padStart(4, "0")} · ${dia(student.data_matricula)}`}
+            />
+          </section>
+          <section className={`${CARD} p-5 sm:p-6`}>
+            <h2 className="text-lg font-extrabold text-brown mb-1">
+              Responsável e financeiro
+            </h2>
+            <InfoRow label="Responsável" value={student.responsavel} />
+            <InfoRow label="Telefone" value={student.telefone} />
+            <InfoRow
+              label="E-mail de acesso"
+              value={student.email_responsavel}
+            />
+            <InfoRow label="Plano" value={premium ? "Premium" : "Básico"} />
+            <InfoRow
+              label="Mensalidade"
+              value={formatarParaBRL(student.valor_mensalidade)}
+            />
+            <InfoRow
+              label="Vencimento"
+              value={
+                student.dia_vencimento
+                  ? `Todo dia ${student.dia_vencimento}`
+                  : ""
+              }
+            />
+          </section>
+          <section className={`${CARD} p-5 sm:p-6 lg:col-span-2`}>
+            <h2 className="text-lg font-extrabold text-brown mb-2">
+              Observações
+            </h2>
+            <p className="text-[15px] text-slate-700 whitespace-pre-line">
+              {student.observacao || "Nenhuma observação registrada."}
+            </p>
+          </section>
+          <section className={`${CARD} p-5 sm:p-6 lg:col-span-2`}>
+            <h2 className="text-lg font-extrabold text-brown mb-1">
+              Situação do cadastro
+            </h2>
+            <p className="text-sm text-slate-500 mb-4">
+              {ativo
+                ? "Inativar tira o aluno da lista de ativos e da cobrança, sem apagar mensalidades nem pareceres."
+                : "Este aluno está inativo. Reative para voltar à lista de ativos e à cobrança."}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button
+                variant="outline"
+                onClick={() => setDialogoCadastro("status")}
+              >
+                {ativo ? (
+                  <UserX className="w-5 h-5" />
+                ) : (
+                  <RotateCcw className="w-5 h-5" />
+                )}
+                {ativo ? "Inativar aluno" : "Reativar aluno"}
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => setDialogoCadastro("excluir")}
+              >
+                <Trash2 className="w-5 h-5" /> Excluir cadastro
+              </Button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      <ConfirmDialog
+        aberto={dialogoCadastro === "status"}
+        titulo={
+          ativo ? `Inativar ${student.nome}?` : `Reativar ${student.nome}?`
+        }
+        descricao={
+          ativo
+            ? "O aluno sai da lista de ativos e deixa de ser cobrado. Mensalidades, pareceres e demais dados continuam guardados, e você pode reativá-lo quando quiser."
+            : "O aluno volta para a lista de ativos e para a cobrança das mensalidades."
+        }
+        textoConfirmar={ativo ? "Inativar" : "Reativar"}
+        carregando={processandoCadastro}
+        onConfirmar={alterarStatusAluno}
+        onCancelar={() => setDialogoCadastro(null)}
+      />
+
+      <ConfirmDialog
+        aberto={dialogoCadastro === "excluir"}
+        titulo={`Excluir o cadastro de ${student.nome}?`}
+        descricao="O cadastro, os pareceres do diário e os vínculos com professor e responsável serão apagados de vez. Não dá para desfazer. Se o aluno tiver mensalidades registradas, a exclusão é bloqueada: nesse caso, use Inativar."
+        textoConfirmar="Excluir definitivamente"
+        perigo
+        carregando={processandoCadastro}
+        onConfirmar={excluirAluno}
+        onCancelar={() => setDialogoCadastro(null)}
+      />
+
+      <Dialogo
+        aberto={confirmaSenha}
+        titulo="Redefinir a senha do responsável?"
+        acoes={
+          <>
+            <Button
+              variant="outline"
+              onClick={() => setConfirmaSenha(false)}
+              disabled={resetando}
+            >
+              Cancelar
+            </Button>
+            <Button onClick={redefinirSenha} isLoading={resetando}>
+              Redefinir senha
+            </Button>
+          </>
+        }
+      >
+        A senha volta ao padrão (data de nascimento) e o responsável será
+        desconectado de todos os aparelhos.
+      </Dialogo>
+
+      <Dialogo
+        aberto={!!senhaTemp}
+        titulo="Senha redefinida"
+        acoes={<Button onClick={() => setSenhaTemp(null)}>Concluir</Button>}
+      >
+        <p>Passe estes dados ao responsável. Esta senha só aparece agora.</p>
+        <div className="mt-3 rounded-xl bg-slate-100 p-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm text-slate-500 truncate">
+              {senhaTemp?.email}
+            </p>
+            <p className="text-lg font-extrabold text-slate-800 tabular-nums">
+              {senhaTemp?.senhaTemporaria}
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Copiar senha"
+            onClick={() => {
+              navigator.clipboard?.writeText(senhaTemp.senhaTemporaria);
+              toast.success("Senha copiada.");
+            }}
+            className="h-11 w-11 shrink-0 flex items-center justify-center rounded-lg text-slate-600 hover:bg-white"
+          >
+            <Copy className="w-5 h-5" />
+          </button>
+        </div>
+      </Dialogo>
+    </Container>
+  );
 }

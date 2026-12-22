@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -6,64 +7,58 @@ import {
   Wallet,
   Bell,
   LogOut,
-  Settings,
   Home,
   X,
   BookOpen,
   FileSpreadsheet,
+  KeyRound,
 } from "lucide-react";
 import logo from "../assets/favicon.png";
 import { useNotifications } from "../context/NotificationContext";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 export function Sidebar({ isOpen, onClose }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { count } = useNotifications();
+  const [confirmarSaida, setConfirmarSaida] = useState(false);
 
-  // 1. DESCOBRIR QUEM É O USUÁRIO
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const isAdmin = user.role === "admin";
 
-  // 2. DEFINIR OS MENUS COM BASE NO CARGO
-  let menus = [];
-
-  if (isAdmin) {
-    // --- VISÃO DO ADMIN (TUDO) ---
-    menus = [
-      { label: "Início", path: "/app", icon: Home },
-      {
-        label: "Alunos (Secretaria)",
-        path: "/app/alunos",
-        icon: GraduationCap,
-      },
-      { label: "Professores (RH)", path: "/app/professores", icon: Users },
-      { label: "Diário de Classe", path: "/app/diario-classe", icon: BookOpen },
-      { label: "Dashboard", path: "/app/dashboard", icon: LayoutDashboard },
-      { label: "Financeiro", path: "/app/lancamentos", icon: Wallet },
-      { label: "Notificações", path: "/app/notificacoes", icon: Bell },
-      { label: "Relatórios", path: "/app/relatorios", icon: FileSpreadsheet },
-    ];
-  } else {
-    // --- VISÃO DO PROFESSOR (NOVA ROTA "MEUS ALUNOS") ---
-    menus = [
-      { label: "Meus Alunos", path: "/app/meus-alunos", icon: GraduationCap },
-      // { label: "Diário de Classe", path: "/diario-classe", icon: BookOpen },
-      // { label: "Notificações", path: "/notificacoes", icon: Bell },
-    ];
-  }
+  const menus = isAdmin
+    ? [
+        { label: "Início", path: "/app", icon: Home },
+        { label: "Alunos", path: "/app/alunos", icon: GraduationCap },
+        { label: "Professores", path: "/app/professores", icon: Users },
+        { label: "Financeiro", path: "/app/lancamentos", icon: Wallet },
+        { label: "Dashboard", path: "/app/dashboard", icon: LayoutDashboard },
+        { label: "Pendências", path: "/app/notificacoes", icon: Bell },
+        { label: "Diário", path: "/app/diario-classe", icon: BookOpen },
+        { label: "Relatórios", path: "/app/relatorios", icon: FileSpreadsheet },
+        { label: "Acessos", path: "/app/acessos", icon: KeyRound },
+      ]
+    : [{ label: "Meus alunos", path: "/app/meus-alunos", icon: GraduationCap }];
 
   const handleLogout = () => {
-    if (window.confirm("Deseja realmente sair?")) {
-      localStorage.clear();
-      navigate("/login");
-    }
+    localStorage.clear();
+    navigate("/login");
   };
 
-  const containerClasses = `
-        bg-white border-r border-slate-200 flex flex-col h-screen transition-all duration-300
-        fixed left-0 top-0 z-50 w-64 shadow-lg md:shadow-none
-        ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"} 
-    `;
+  const nomeCargo =
+    user.role === "admin"
+      ? "Administradora"
+      : user.role === "professor"
+        ? "Professor(a)"
+        : user.role || "";
+
+  const iniciais = (user.nome || "?")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
 
   return (
     <>
@@ -74,55 +69,49 @@ export function Sidebar({ isOpen, onClose }) {
         />
       )}
 
-      <aside className={containerClasses}>
-        <div className="h-24 flex items-center justify-between px-6 border-b border-slate-100">
-          {/* Logo / Nome */}
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-full bg-white shadow flex items-center justify-center">
+      <aside
+        aria-label="Menu principal"
+        className={`bg-sidebar flex flex-col h-screen transition-transform duration-300 fixed left-0 top-0 z-50 w-64 px-4 py-6 gap-6 ${
+          isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        }`}
+      >
+        {/* Marca */}
+        <div className="flex items-center justify-between px-1.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center overflow-hidden shrink-0">
               <img
                 src={logo}
-                alt="Logo"
-                className="w-full h-full object-contain"
+                alt=""
+                className="w-full h-full object-contain p-0.5"
               />
             </div>
-
-            <div className="flex flex-col">
-              <span className="font-bold text-slate-700 tracking-tight leading-none hidden sm:block">
-                Espaço
-              </span>
-              <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider hidden sm:block">
+            <div className="leading-[18px] min-w-0">
+              <p className="text-[15px] font-extrabold text-[#F3EBDD] truncate">
                 Ao Pé da Letra
-              </span>
+              </p>
+              <p className="text-xs font-semibold text-[#D9CBB5]">
+                Espaço de reforço
+              </p>
             </div>
           </div>
 
-          {/* Botão fechar (Mobile) */}
           <button
             onClick={onClose}
-            className="md:hidden text-slate-400 hover:text-slate-600"
+            aria-label="Fechar menu"
+            className="md:hidden flex h-10 w-10 items-center justify-center text-[#D9CBB5] hover:text-white"
           >
             <X className="w-6 h-6" />
           </button>
         </div>
 
-        {/* --- PERFIL RÁPIDO NO TOPO --- */}
-        <div className="px-6 pt-6 pb-2">
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Logado como
-          </p>
-          <p className="text-sm font-bold text-slate-700 truncate">
-            {user.nome || "Visitante"}
-          </p>
-          <p className="text-xs text-blue-600 font-medium bg-blue-50 inline-block px-2 py-0.5 rounded-full mt-1 capitalize">
-            {user.role === "admin" ? "Administrador" : user.role}
-          </p>
-        </div>
-
         {/* Navegação */}
-        <nav className="flex-1 py-4 px-4 space-y-1 overflow-y-auto">
+        <nav className="flex-1 flex flex-col gap-1 overflow-y-auto">
           {menus.map((item) => {
-            const isActive = location.pathname === item.path;
-            const showBadge = item.path === "/notificacoes" && count > 0;
+            const isActive =
+              item.path === "/app"
+                ? location.pathname === "/app"
+                : location.pathname.startsWith(item.path);
+            const showBadge = item.path === "/app/notificacoes" && count > 0;
 
             return (
               <button
@@ -131,21 +120,17 @@ export function Sidebar({ isOpen, onClose }) {
                   navigate(item.path);
                   onClose();
                 }}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group font-medium text-sm relative 
-                                    ${
-                                      isActive
-                                        ? "bg-blue-50 text-blue-700 shadow-sm border border-blue-100"
-                                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                                    }`}
+                aria-current={isActive ? "page" : undefined}
+                className={`w-full flex items-center gap-3 px-3.5 min-h-11 rounded-[10px] text-[15px] transition-colors ${
+                  isActive
+                    ? "bg-blue-500 text-white font-bold"
+                    : "text-[#E6D9C3] font-semibold hover:bg-white/10"
+                }`}
               >
-                <item.icon
-                  className={`w-5 h-5 ${isActive ? "text-blue-600" : "text-slate-400 group-hover:text-slate-600"}`}
-                />
+                <item.icon className="w-5 h-5 shrink-0" />
                 <span className="flex-1 text-left">{item.label}</span>
-
-                {/* Badge de Notificação */}
                 {showBadge && (
-                  <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm animate-pulse">
+                  <span className="bg-[#F3C98B] text-sidebar text-xs font-extrabold px-2 py-0.5 rounded-full">
                     {count}
                   </span>
                 )}
@@ -154,17 +139,35 @@ export function Sidebar({ isOpen, onClose }) {
           })}
         </nav>
 
-        {/* Rodapé */}
-        <div className="p-4 border-t border-slate-100 bg-slate-50/50">
+        {/* Usuário e sair */}
+        <div className="border-t border-[#F3EBDD]/20 pt-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-sm shrink-0">
+            {iniciais}
+          </div>
+          <div className="min-w-0 flex-1 leading-[18px]">
+            <p className="text-sm font-bold text-[#F3EBDD] truncate">
+              {user.nome || "Visitante"}
+            </p>
+            <p className="text-xs text-[#D9CBB5]">{nomeCargo}</p>
+          </div>
           <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 text-red-600 hover:bg-red-50 hover:border-red-100 w-full px-4 py-2.5 rounded-lg transition mt-2 text-sm font-medium border border-transparent"
+            onClick={() => setConfirmarSaida(true)}
+            aria-label="Sair"
+            title="Sair"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-[#D9CBB5] hover:bg-white/10 hover:text-white"
           >
-            <LogOut className="w-4 h-4" />
-            Sair
+            <LogOut className="w-5 h-5" />
           </button>
         </div>
       </aside>
+
+      <ConfirmDialog
+        aberto={confirmarSaida}
+        titulo="Deseja sair do sistema?"
+        textoConfirmar="Sair"
+        onConfirmar={handleLogout}
+        onCancelar={() => setConfirmarSaida(false)}
+      />
     </>
   );
 }

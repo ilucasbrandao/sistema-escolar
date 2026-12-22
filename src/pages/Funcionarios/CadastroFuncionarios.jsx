@@ -2,18 +2,9 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Container, Title } from "../../components/Container";
 import { Button } from "../../components/Button";
-import {
-    ChevronLeftIcon,
-    Save,
-    User,
-    Briefcase,
-    Banknote,
-    MapPin,
-    Phone,
-    Mail,
-    Loader2,
-    Users
-} from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
+import { Breadcrumb, Secao, Linha, Campo, LayoutForm, LinhaInfo, inputCls } from "../../components/PaginaForm";
+import { formatarParaBRL } from "../../utils/format";
 import api from "../../services/api";
 import { toast } from "react-toastify";
 
@@ -131,296 +122,141 @@ export default function CadastroProfessor() {
         }
     };
 
-    // Classes utilitárias reutilizáveis para paridade com Alunos
-    const labelClass =
-        "block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5 ml-1";
-    const inputClass =
-        "w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 text-sm";
+    const dataBR = (iso) => (iso ? iso.split("-").reverse().join("/") : "—");
+    const senhaInicial = formData.data_nascimento ? formData.data_nascimento.replaceAll("-", "") : "AAAAMMDD";
+    const primeiroNome = formData.nome.trim() || "Novo professor";
+    const subResumo = [formData.nivel_ensino, formData.turno].filter(Boolean).join(" · ");
+
+    const lateral = (
+        <>
+            <h2 className="text-lg font-extrabold text-brown">Resumo</h2>
+            <div className="flex items-center gap-3">
+                <span className="w-14 h-14 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center text-xl font-extrabold shrink-0">
+                    {primeiroNome.charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                    <b className="block text-[17px] text-slate-800 truncate">{primeiroNome}</b>
+                    <span className="text-sm text-slate-500">{subResumo || "—"}</span>
+                </div>
+            </div>
+            <div>
+                <LinhaInfo rotulo="Salário">{formData.salario ? formatarParaBRL(parseFloat(formData.salario)) : "—"}</LinhaInfo>
+                <LinhaInfo rotulo="Contratação">{dataBR(formData.data_contratacao)}</LinhaInfo>
+                <LinhaInfo rotulo="Situação">
+                    <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${formData.status === "ativo" ? "bg-[#E3F4EA] text-[#1F7A52]" : "bg-slate-100 text-slate-600"}`}>
+                        {formData.status === "ativo" ? "Ativo" : "Inativo"}
+                    </span>
+                </LinhaInfo>
+            </div>
+            <div className="flex flex-col gap-2.5 pt-2">
+                <Button type="submit" size="lg" disabled={isLoading} className="w-full">
+                    {isLoading ? <><Loader2 className="w-5 h-5 animate-spin" /> Cadastrando...</> : <><Check className="w-5 h-5" /> Finalizar cadastro</>}
+                </Button>
+                <Button type="button" variant="outline" className="w-full" onClick={() => navigate("/app/professores")}>
+                    Cancelar
+                </Button>
+            </div>
+        </>
+    );
 
     return (
-        <Container className="pb-28">
-            {/* Header com Navegação Limpa */}
-            <header className="flex items-center justify-between mb-8 pb-4 border-b border-slate-100">
-                <div className="flex items-center gap-3">
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => navigate("/app/professores")}
-                        className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
-                    >
-                        <ChevronLeftIcon className="w-5 h-5" />
-                    </Button>
-                    <div>
-                        <Title level={2} className="!mb-0 text-2xl font-bold text-slate-800">
-                            Novo Professor
-                        </Title>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                            Cadastre as informações do docente e crie o usuário de acesso ao sistema
-                        </p>
-                    </div>
-                </div>
+        <Container>
+            <header className="mb-6">
+                <Breadcrumb itens={[{ rotulo: "Professores", to: "/app/professores" }, { rotulo: "Novo" }]} />
+                <Title level={1} className="!mb-1">Novo professor</Title>
+                <p className="text-slate-500">Preencha os dados da equipe. Campos com * são obrigatórios.</p>
             </header>
 
-            <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl mx-auto">
+            <LayoutForm onSubmit={handleSubmit} lateral={lateral}>
+                <Secao titulo="Dados pessoais" subtitulo="Informações para contato e identificação.">
+                    <Linha>
+                        <Campo rotulo="Nome completo *">
+                            <input name="nome" value={formData.nome} onChange={handleChange} className={inputCls} placeholder="Ex: Maria Oliveira" required />
+                        </Campo>
+                    </Linha>
+                    <Linha>
+                        <Campo rotulo="Data de nascimento *">
+                            <input type="date" name="data_nascimento" value={formData.data_nascimento} onChange={handleChange} max={hoje} className={inputCls} required />
+                        </Campo>
+                        <Campo rotulo="Telefone / WhatsApp">
+                            <input name="telefone" value={formData.telefone} onChange={handleChange} className={inputCls} placeholder="(00) 00000-0000" maxLength={15} />
+                        </Campo>
+                    </Linha>
+                    <Linha>
+                        <Campo rotulo="Endereço completo">
+                            <input name="endereco" value={formData.endereco} onChange={handleChange} className={inputCls} placeholder="Rua, número, bairro, cidade" />
+                        </Campo>
+                    </Linha>
+                </Secao>
 
-                {/* 1. DADOS PESSOAIS E CONTA DE ACESSO */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <div className="flex items-center gap-2 mb-6 border-b border-slate-100 pb-3">
-                        <div className="p-2 bg-blue-50 rounded-xl text-blue-600">
-                            <User className="w-5 h-5" />
-                        </div>
-                        <h3 className="font-bold text-slate-800 text-base">
-                            Dados Pessoais & Credenciais
-                        </h3>
+                <Secao titulo="Acesso ao sistema" subtitulo="O professor entra com este e-mail. A senha inicial é a data de nascimento (AAAAMMDD).">
+                    <Linha>
+                        <Campo rotulo="E-mail de acesso (login) *" dica="Use um e-mail que só essa pessoa acessa.">
+                            <input type="email" name="email" value={formData.email} onChange={handleChange} className={inputCls} placeholder="professor@email.com" required />
+                        </Campo>
+                    </Linha>
+                    <div className="bg-blue-50 rounded-xl px-4 py-3.5 text-sm leading-relaxed text-blue-700">
+                        Senha inicial: <b>{senhaInicial}</b>. Depois do cadastro, a administradora pode gerar outra em <b>Acessos</b>.
                     </div>
+                </Secao>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div className="md:col-span-2">
-                            <label className={labelClass}>Nome Completo *</label>
-                            <input
-                                name="nome"
-                                value={formData.nome}
-                                onChange={handleChange}
-                                className={inputClass}
-                                placeholder="Ex: Maria Oliveira"
-                                required
-                            />
-                        </div>
-
-                        <div>
-                            <label className={labelClass}>E-mail de Acesso (Login) *</label>
-                            <div className="relative">
-                                <input
-                                    type="email"
-                                    name="email"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    className={`${inputClass} pl-10`}
-                                    placeholder="professor@espacoalpe.com.br"
-                                    required
-                                />
-                                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className={labelClass}>Data de Nascimento *</label>
-                            <input
-                                type="date"
-                                name="data_nascimento"
-                                value={formData.data_nascimento}
-                                onChange={handleChange}
-                                max={hoje}
-                                className={inputClass}
-                                required
-                            />
-                        </div>
-
-                        <div>
-                            <label className={labelClass}>Telefone / WhatsApp</label>
-                            <div className="relative">
-                                <input
-                                    name="telefone"
-                                    value={formData.telefone}
-                                    onChange={handleChange}
-                                    className={`${inputClass} pl-10`}
-                                    placeholder="(00) 00000-0000"
-                                    maxLength={15}
-                                />
-                                <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className={labelClass}>Endereço Completo</label>
-                            <div className="relative">
-                                <input
-                                    name="endereco"
-                                    value={formData.endereco}
-                                    onChange={handleChange}
-                                    className={`${inputClass} pl-10`}
-                                    placeholder="Rua, Número, Bairro, Cidade"
-                                />
-                                <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 2. CONTRATO E FUNÇÃO */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <div className="flex items-center gap-2 mb-6 border-b border-slate-100 pb-3">
-                        <div className="p-2 bg-purple-50 rounded-xl text-purple-600">
-                            <Briefcase className="w-5 h-5" />
-                        </div>
-                        <h3 className="font-bold text-slate-800 text-base">Contrato e Turno</h3>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        <div>
-                            <label className={labelClass}>Data de Contratação *</label>
-                            <input
-                                type="date"
-                                name="data_contratacao"
-                                value={formData.data_contratacao}
-                                onChange={handleChange}
-                                className={inputClass}
-                                required
-                            />
-                        </div>
-
-                        <div>
-                            <label className={labelClass}>Nível de Ensino</label>
-                            <select
-                                name="nivel_ensino"
-                                value={formData.nivel_ensino}
-                                onChange={handleChange}
-                                className={`${inputClass} bg-slate-50`}
-                            >
+                <Secao titulo="Contrato e turno" subtitulo="Dados usados na folha e na distribuição dos alunos.">
+                    <Linha>
+                        <Campo rotulo="Data de contratação *">
+                            <input type="date" name="data_contratacao" value={formData.data_contratacao} onChange={handleChange} className={inputCls} required />
+                        </Campo>
+                        <Campo rotulo="Nível de ensino">
+                            <select name="nivel_ensino" value={formData.nivel_ensino} onChange={handleChange} className={inputCls}>
                                 <option value="">Selecione...</option>
                                 <option value="Educação Infantil">Educação Infantil</option>
                                 <option value="Ensino Fundamental I">Ensino Fundamental I</option>
                                 <option value="Ensino Fundamental II">Ensino Fundamental II</option>
                                 <option value="Acompanhamento Geral">Acompanhamento Geral</option>
                             </select>
-                        </div>
-
-                        <div>
-                            <label className={labelClass}>Turno Principal *</label>
-                            <select
-                                name="turno"
-                                value={formData.turno}
-                                onChange={handleChange}
-                                className={`${inputClass} bg-slate-50`}
-                                required
-                            >
+                        </Campo>
+                    </Linha>
+                    <Linha>
+                        <Campo rotulo="Turno principal *">
+                            <select name="turno" value={formData.turno} onChange={handleChange} className={inputCls} required>
                                 <option value="Manhã">Manhã</option>
                                 <option value="Tarde">Tarde</option>
                                 <option value="Noite">Noite</option>
                                 <option value="Integral">Integral</option>
                             </select>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 3. FINANCEIRO & STATUS */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <div className="flex items-center gap-2 mb-6 border-b border-slate-100 pb-3">
-                        <div className="p-2 bg-emerald-50 rounded-xl text-emerald-600">
-                            <Banknote className="w-5 h-5" />
-                        </div>
-                        <h3 className="font-bold text-slate-800 text-base">
-                            Valores e Situação
-                        </h3>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div>
-                            <label className={labelClass}>Salário Base (R$) *</label>
-                            <input
-                                type="number"
-                                name="salario"
-                                value={formData.salario}
-                                onChange={handleChange}
-                                className={`${inputClass} font-semibold text-slate-800 text-base`}
-                                placeholder="0.00"
-                                step="0.01"
-                                required
-                            />
-                        </div>
-
-                        <div>
-                            <label className={labelClass}>Status do Contrato</label>
-                            <select
-                                name="status"
-                                value={formData.status}
-                                onChange={handleChange}
-                                className={`${inputClass} font-semibold ${formData.status === "ativo"
-                                    ? "text-emerald-700 bg-emerald-50/50"
-                                    : "text-rose-700 bg-rose-50/50"
-                                    }`}
-                            >
+                        </Campo>
+                        <Campo rotulo="Salário base (R$) *">
+                            <input type="number" name="salario" value={formData.salario} onChange={handleChange} className={inputCls} placeholder="0,00" step="0.01" required />
+                        </Campo>
+                    </Linha>
+                    <Linha>
+                        <Campo rotulo="Situação do contrato">
+                            <select name="status" value={formData.status} onChange={handleChange} className={inputCls}>
                                 <option value="ativo">Ativo</option>
-                                <option value="inativo">Inativo (Desligado)</option>
+                                <option value="inativo">Inativo (desligado)</option>
                             </select>
-                        </div>
-                    </div>
-                </div>
+                        </Campo>
+                    </Linha>
+                </Secao>
 
-                {/* 4. ALOCAÇÃO INICIAL DE ALUNOS (OPCIONAL) */}
                 {alunosDisponiveis.length > 0 && (
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                        <div className="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
-                            <div className="p-2 bg-amber-50 rounded-xl text-amber-600">
-                                <Users className="w-5 h-5" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-slate-800 text-base">
-                                    Alocação de Alunos (Opcional)
-                                </h3>
-                                <p className="text-xs text-slate-500">
-                                    Selecione os estudantes que serão acompanhados por este professor
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="max-h-48 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 p-1">
+                    <Secao titulo="Alunos acompanhados (opcional)" subtitulo="Selecione os alunos que este professor vai acompanhar.">
+                        <div className="max-h-56 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {alunosDisponiveis.map((aluno) => {
                                 const checked = formData.alunos_ids.includes(aluno.id);
                                 return (
                                     <label
                                         key={aluno.id}
-                                        className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs font-medium cursor-pointer transition ${checked
-                                            ? "bg-blue-50 border-blue-300 text-blue-800"
-                                            : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
-                                            }`}
+                                        className={`flex items-center gap-2.5 min-h-11 px-3 rounded-[10px] border text-sm font-semibold cursor-pointer transition ${checked ? "bg-blue-50 border-blue-500 text-blue-700" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"}`}
                                     >
-                                        <input
-                                            type="checkbox"
-                                            checked={checked}
-                                            onChange={() => handleAlunoToggle(aluno.id)}
-                                            className="rounded text-blue-600 focus:ring-blue-500"
-                                        />
+                                        <input type="checkbox" checked={checked} onChange={() => handleAlunoToggle(aluno.id)} className="rounded text-blue-600 focus:ring-blue-500" />
                                         <span className="truncate">{aluno.nome}</span>
                                     </label>
                                 );
                             })}
                         </div>
-                    </div>
+                    </Secao>
                 )}
-
-                {/* Footer Flutuante / Sticky para paridade total com CadastroAlunos */}
-                <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 p-4 z-40 shadow-lg">
-                    <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() => navigate("/app/professores")}
-                            className="hidden sm:inline-flex text-slate-600 hover:bg-slate-100"
-                        >
-                            Cancelar e Voltar
-                        </Button>
-
-                        <Button
-                            type="submit"
-                            disabled={isLoading}
-                            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-blue-200 transition flex items-center gap-2 min-w-[200px] justify-center ml-auto"
-                        >
-                            {isLoading ? (
-                                <>
-                                    <Loader2 className="w-5 h-5 animate-spin" />
-                                    <span>Cadastrando...</span>
-                                </>
-                            ) : (
-                                <>
-                                    <Save className="w-5 h-5" />
-                                    <span>Finalizar Cadastro</span>
-                                </>
-                            )}
-                        </Button>
-                    </div>
-                </div>
-            </form>
+            </LayoutForm>
         </Container>
     );
 }

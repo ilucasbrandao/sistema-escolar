@@ -1,199 +1,101 @@
 import { useState, useEffect } from "react";
-import { Container } from "../../../components/Container";
-import {
-  Users,
-  BookOpen,
-  Smartphone,
-  Award,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { Users, BookOpen, Smartphone, Award, ChevronLeft, ChevronRight } from "lucide-react";
 
 import professores1 from "../../../assets/sobreNos/professores1.jpg";
 import professores2 from "../../../assets/sobreNos/professores2.jpg";
+import alunos4 from "../../../assets/sobreNos/alunos4.jpeg";
+import alunos5 from "../../../assets/sobreNos/alunos5.jpeg";
+import alunos6 from "../../../assets/sobreNos/alunos6.jpeg";
 
 const fotosProfissionais = [
-  {
-    url: professores1,
-    alt: "Equipe de professores do Espaço ao Pé da Letra",
-  },
-  {
-    url: professores2,
-    alt: "Equipe em reunião de alinhamento pedagógico",
-  },
+  { url: professores1, alt: "Equipe de professores do Espaço ao Pé da Letra" },
+  { url: professores2, alt: "Equipe em reunião de alinhamento pedagógico" },
 ];
+
+const ETAPAS = [
+  { foto: alunos4, titulo: "Educação Infantil", texto: "Alfabetização e coordenação com brincadeira.", faixa: "Infantil III ao V" },
+  { foto: alunos5, titulo: "Ensino Fundamental I", texto: "Leitura, escrita e matemática com acompanhamento.", faixa: "1º ao 5º ano" },
+  { foto: alunos6, titulo: "Ensino Fundamental II", texto: "Organização de estudos e apoio por disciplina.", faixa: "6º ao 9º ano" },
+];
+
+const SERVICOS = [
+  { icone: BookOpen, titulo: "Acompanhamento diário", texto: "Auxílio nas atividades de casa, trabalhos escolares e organização da rotina de estudos." },
+  { icone: Users, titulo: "Equipe especializada", texto: "Profissionais qualificados, com abordagem individualizada para cada estudante." },
+  { icone: Award, titulo: "Preparação para provas", texto: "Revisão dos conteúdos para o aluno chegar às avaliações mais preparado e confiante." },
+  { icone: Smartphone, titulo: "Diário digital", selo: "Premium", texto: "Plataforma para os pais acompanharem a evolução do estudante." },
+];
+
+const CARD = "bg-white rounded-2xl border border-slate-200 shadow-[0_1px_2px_rgba(58,40,20,.06),0_8px_24px_rgba(58,40,20,.05)]";
 
 export function Servicos() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const prevSlide = () => setCurrentIndex((p) => (p === 0 ? fotosProfissionais.length - 1 : p - 1));
+  const nextSlide = () => setCurrentIndex((p) => (p === fotosProfissionais.length - 1 ? 0 : p + 1));
 
-  const prevSlide = () => {
-    setCurrentIndex((prev) =>
-      prev === 0 ? fotosProfissionais.length - 1 : prev - 1,
-    );
-  };
-
-  const nextSlide = () => {
-    setCurrentIndex((prev) =>
-      prev === fotosProfissionais.length - 1 ? 0 : prev + 1,
-    );
-  };
-
-  // Troca automática das fotos
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) =>
-        prev === fotosProfissionais.length - 1 ? 0 : prev + 1,
-      );
-    }, 6000);
-
+    const timer = setInterval(() => setCurrentIndex((p) => (p === fotosProfissionais.length - 1 ? 0 : p + 1)), 6000);
     return () => clearInterval(timer);
   }, []);
 
   return (
-    <section
-      id="servicos"
-      className="relative min-h-screen w-full flex items-center justify-center overflow-hidden py-20 sm:py-24 bg-blue-50/50 border-t border-blue-100"
-    >
-      {/* ELEMENTOS DECORATIVOS DE FUNDO (LÚDICOS E SUAVES) */}
-      <div className="absolute -top-32 right-0 w-80 h-80 rounded-full bg-blue-200/40 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 left-0 w-96 h-96 rounded-full bg-amber-200/40 blur-3xl pointer-events-none" />
-
-      <Container variant="clear">
-        <div className="relative z-10 text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-          <h3 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-800 leading-tight tracking-tight">
-            Uma metodologia pensada para{" "}
-            <span className="text-blue-600">cada etapa</span> do aprendizado.
-          </h3>
-
-          <p className="text-sm sm:text-base text-slate-600 mt-4 leading-relaxed max-w-2xl mx-auto">
-            Acompanhamos a rotina escolar de forma próxima, organizada e
-            acolhedora, ajudando cada estudante a desenvolver confiança e
-            autonomia.
-          </p>
-        </div>
-
-        {/* GRID DE SERVIÇOS */}
-        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {/* Card 1: Acompanhamento */}
-          <div className="group p-5 sm:p-6 rounded-3xl bg-white border border-slate-100 hover:border-blue-300 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-            <div className="w-12 h-12 flex items-center justify-center rounded-2xl bg-blue-100 mb-5 group-hover:scale-105 transition-transform">
-              <BookOpen className="w-6 h-6 text-blue-600" />
-            </div>
-
-            <h4 className="text-base font-bold text-slate-800 mb-2">
-              Acompanhamento Diário
-            </h4>
-
-            <p className="text-sm text-slate-500 leading-relaxed">
-              Auxílio na realização das atividades de casa, trabalhos escolares
-              e organização da rotina de estudos.
-            </p>
-          </div>
-
-          {/* Card 2: Equipe */}
-          <div className="group p-5 sm:p-6 rounded-3xl bg-white border border-slate-100 hover:border-emerald-300 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-            <div className="w-12 h-12 flex items-center justify-center rounded-2xl bg-emerald-100 mb-5 group-hover:scale-105 transition-transform">
-              <Users className="w-6 h-6 text-emerald-600" />
-            </div>
-
-            <h4 className="text-base font-bold text-slate-800 mb-2">
-              Equipe Especializada
-            </h4>
-
-            <p className="text-sm text-slate-500 leading-relaxed">
-              Profissionais qualificados e comprometidos com uma abordagem
-              individualizada para cada estudante.
-            </p>
-          </div>
-
-          {/* Card 3: Provas */}
-          <div className="group p-5 sm:p-6 rounded-3xl bg-white border border-slate-100 hover:border-purple-300 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-            <div className="w-12 h-12 flex items-center justify-center rounded-2xl bg-purple-100 mb-5 group-hover:scale-105 transition-transform">
-              <Award className="w-6 h-6 text-purple-600" />
-            </div>
-
-            <h4 className="text-base font-bold text-slate-800 mb-2">
-              Preparação para Provas
-            </h4>
-
-            <p className="text-sm text-slate-500 leading-relaxed">
-              Revisão dos conteúdos e acompanhamento direcionado para que o
-              aluno chegue às avaliações mais preparado e confiante.
-            </p>
-          </div>
-
-          {/* Card 4: Diário Digital */}
-          <div className="group p-5 sm:p-6 rounded-3xl bg-white border border-slate-100 hover:border-amber-300 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-            <div className="w-12 h-12 flex items-center justify-center rounded-2xl bg-amber-100 mb-5 group-hover:scale-105 transition-transform">
-              <Smartphone className="w-6 h-6 text-amber-600" />
-            </div>
-
-            <div className="flex items-center gap-2 mb-2">
-              <h4 className="text-base font-bold text-slate-800">
-                Diário Digital
-              </h4>
-
-              <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-200">
-                Premium
-              </span>
-            </div>
-
-            <p className="text-sm text-slate-500 leading-relaxed">
-              Plataforma exclusiva para os pais acompanharem frequência, tarefas
-              e evolução do estudante.
-            </p>
-          </div>
-        </div>
-
-        {/* GALERIA DA EQUIPE */}
-        <div className="relative z-10 mt-12 sm:mt-16 max-w-4xl mx-auto">
-          {/* Molduras decorativas coloridas de fundo */}
-          <div className="absolute -top-3 -right-3 w-full h-full rounded-[2rem] bg-blue-200/70 rotate-1 pointer-events-none" />
-          <div className="absolute -bottom-3 -left-3 w-full h-full rounded-[2rem] bg-amber-200/70 -rotate-1 pointer-events-none" />
-
-          {/* Container da galeria */}
-          <div className="relative bg-white border border-slate-100 rounded-[2rem] p-2 sm:p-3 shadow-xl">
-            <div className="relative w-full h-64 sm:h-80 md:h-[400px] lg:h-[440px] rounded-[1.5rem] overflow-hidden group">
-              {/* Fotos */}
-              {fotosProfissionais.map((img, index) => (
-                <div
-                  key={index}
-                  className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                    index === currentIndex ? "opacity-100" : "opacity-0"
-                  }`}
-                >
-                  <img
-                    src={img.url}
-                    alt={img.alt}
-                    className="w-full h-full object-cover object-center"
-                  />
-
-                  {/* Gradiente inferior mais suave para o tema claro */}
-                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/40 to-transparent" />
+    <section id="servicos" className="bg-slate-50 py-16 sm:py-24">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 flex flex-col gap-12">
+        <div className="flex flex-col gap-8">
+          <h2 className="text-3xl sm:text-4xl leading-tight font-extrabold text-brown">Atendemos cada etapa</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {ETAPAS.map((e) => (
+              <div key={e.titulo} className={`${CARD} overflow-hidden`}>
+                <img src={e.foto} alt={e.titulo} className="w-full h-44 object-cover" />
+                <div className="p-5 flex flex-col gap-2">
+                  <b className="text-[19px] text-brown">{e.titulo}</b>
+                  <span className="text-[15px] leading-[22px] text-slate-600">{e.texto}</span>
+                  <span className="self-start inline-flex rounded-full bg-blue-50 text-blue-700 px-2.5 py-1 text-[13px] font-bold">{e.faixa}</span>
                 </div>
-              ))}
-
-              {/* Botão anterior */}
-              <button
-                onClick={prevSlide}
-                aria-label="Foto anterior"
-                className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md transition-all duration-300 active:scale-95 border border-slate-100"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-
-              {/* Botão próximo */}
-              <button
-                onClick={nextSlide}
-                aria-label="Próxima foto"
-                className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md transition-all duration-300 active:scale-95 border border-slate-100"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
+              </div>
+            ))}
           </div>
         </div>
-      </Container>
+
+        <div className="flex flex-col gap-8">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl sm:text-4xl leading-tight font-extrabold text-brown">Como funciona</h2>
+            <p className="mt-3 text-lg leading-relaxed text-slate-600">
+              Acompanhamos a rotina escolar de forma próxima, organizada e acolhedora, ajudando cada estudante a ganhar confiança e autonomia.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {SERVICOS.map((s) => (
+              <div key={s.titulo} className={`${CARD} p-6 flex flex-col gap-3`}>
+                <span className="w-12 h-12 rounded-[14px] bg-blue-50 text-blue-700 flex items-center justify-center">
+                  <s.icone className="w-6 h-6" />
+                </span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <b className="text-[17px] text-brown">{s.titulo}</b>
+                  {s.selo && <span className="rounded-full bg-[#FDF1DC] text-[#8A5300] px-2 py-0.5 text-xs font-bold">{s.selo}</span>}
+                </div>
+                <p className="text-[15px] leading-6 text-slate-600">{s.texto}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative w-full max-w-4xl mx-auto h-64 sm:h-80 md:h-[400px] rounded-3xl overflow-hidden bg-slate-200 shadow-[0_8px_24px_rgba(58,40,20,.12)]">
+          {fotosProfissionais.map((img, index) => (
+            <img
+              key={index}
+              src={img.url}
+              alt={img.alt}
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${index === currentIndex ? "opacity-100" : "opacity-0"}`}
+            />
+          ))}
+          <button onClick={prevSlide} aria-label="Foto anterior" className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-md hover:bg-white">
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button onClick={nextSlide} aria-label="Próxima foto" className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-md hover:bg-white">
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
     </section>
   );
 }

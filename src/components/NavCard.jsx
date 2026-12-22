@@ -14,7 +14,7 @@ const NavCard = ({
     return (
         <button
             onClick={onClick}
-            className="group relative flex flex-col items-start p-5 sm:p-6 bg-white border border-slate-100 rounded-2xl shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-left w-full h-full overflow-hidden"
+            className="group relative flex flex-col items-start p-5 sm:p-6 bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-left w-full h-full overflow-hidden"
         >
             <div
                 className={`absolute top-0 right-0 p-20 opacity-5 rounded-full -mr-10 -mt-10 transform group-hover:scale-110 transition-transform ${bgClass}`}

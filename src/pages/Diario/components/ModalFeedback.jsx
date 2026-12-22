@@ -10,15 +10,15 @@ export function ModalFeedback({
 }) {
     return (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-white w-full max-w-5xl rounded-2xl shadow-2xl overflow-hidden max-h-[95vh] flex flex-col">
+            <div className="bg-white w-full max-w-5xl rounded-[20px] shadow-[0_24px_64px_rgba(42,33,24,0.25)] overflow-hidden max-h-[95vh] flex flex-col">
 
                 {/* Header Modal */}
-                <div className="bg-indigo-600 px-6 py-4 flex justify-between items-center text-white shrink-0">
+                <div className="bg-white border-b border-slate-200 px-6 py-5 flex justify-between items-center text-brown shrink-0">
                     <div>
-                        <h3 className="font-bold text-lg">{editingId ? "Editar Relatório" : "Novo Relatório"}</h3>
-                        <p className="text-indigo-200 text-xs">Descreva a evolução e o desempenho do aluno no período.</p>
+                        <h3 className="font-extrabold text-xl">{editingId ? "Editar parecer" : "Novo parecer"}</h3>
+                        <p className="text-slate-500 text-sm">Descreva a evolução e o desempenho do aluno no período.</p>
                     </div>
-                    <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-full transition"><X size={20} /></button>
+                    <button onClick={onClose} className="h-11 w-11 flex items-center justify-center text-slate-500 hover:bg-slate-100 rounded-full transition"><X size={20} /></button>
                 </div>
 
                 {/* Corpo Modal */}

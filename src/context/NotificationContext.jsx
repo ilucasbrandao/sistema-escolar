@@ -15,6 +15,18 @@ export function NotificationProvider({ children }) {
     const [count, setCount] = useState(0);
 
     const checkNotifications = async () => {
+        // Pendências financeiras são só da administração (a rota /dashboard devolve 403 para os demais)
+        let role = null;
+        try {
+            role = JSON.parse(localStorage.getItem("user") || "{}").role;
+        } catch {
+            role = null;
+        }
+        if (role !== "admin") {
+            setCount(0);
+            return;
+        }
+
         try {
             const mes = dayjs().month() + 1;
             const ano = dayjs().year();
@@ -23,11 +35,8 @@ export function NotificationProvider({ children }) {
             // Se ficar pesado no futuro, criamos uma rota leve só para contar (HEAD request)
             const { data } = await api.get("/dashboard", { params: { mes, ano } });
 
-            const qtdInadimplentes = data.inadimplentes?.length || 0;
-            const qtdAniversariantes = data.aniversariantes?.length || 0;
-
-            // Define o total de alertas
-            setCount(qtdInadimplentes + qtdAniversariantes);
+            // Pendência = mensalidade em atraso. Aniversário não é pendência.
+            setCount(data.inadimplentes?.length || 0);
 
         } catch (error) {
             console.error("Erro ao buscar notificações:", error);

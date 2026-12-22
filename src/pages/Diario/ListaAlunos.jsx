@@ -1,225 +1,168 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { BookOpen, Search, User, X } from "lucide-react";
 import api from "../../services/api";
 import { Button } from "../../components/Button";
-import {
-    Search,
-    Crown,
-    ChevronRight,
-    ChevronLeft,
-    GraduationCap,
-    User
-} from "lucide-react";
+import { Container, Title } from "../../components/Container";
+
+const CARD =
+    "bg-white rounded-2xl border border-slate-200 shadow-[0_1px_2px_rgba(58,40,20,.06),0_8px_24px_rgba(58,40,20,.05)]";
+const POR_PAGINA = 10;
+
+const Avatar = ({ aluno }) =>
+    aluno.foto_url ? (
+        <img src={aluno.foto_url} alt="" className="w-10 h-10 shrink-0 rounded-full object-cover bg-slate-100" />
+    ) : (
+        <span className="w-10 h-10 shrink-0 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center text-sm font-extrabold">
+            {aluno.nome.charAt(0).toUpperCase()}
+        </span>
+    );
+
+const PlanoChip = ({ premium }) => (
+    <span className={`inline-flex rounded-full px-2.5 py-1 text-[13px] font-bold ${premium ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-600"}`}>
+        {premium ? "Premium" : "Básico"}
+    </span>
+);
 
 export default function ListaAlunosDiario() {
     const navigate = useNavigate();
     const [alunos, setAlunos] = useState([]);
     const [loading, setLoading] = useState(true);
     const [busca, setBusca] = useState("");
-
-    // Paginação
-    const [paginaAtual, setPaginaAtual] = useState(1);
-    const itensPorPagina = 10;
+    const [pagina, setPagina] = useState(1);
 
     useEffect(() => {
-        async function loadAlunos() {
+        async function carregar() {
             try {
                 const { data } = await api.get("/alunos");
-                // Garante que só traga ativos para o diário
-                const ativos = data.filter(a => a.status === "ativo");
-
-                // Ordenação: Premium primeiro, depois A-Z
-                const ordenados = ativos.sort((a, b) => {
-                    if (a.plano === 'premium' && b.plano !== 'premium') return -1;
-                    if (a.plano !== 'premium' && b.plano === 'premium') return 1;
-                    return a.nome.localeCompare(b.nome);
-                });
-                setAlunos(ordenados);
+                // Só alunos ativos; Premium primeiro, depois ordem alfabética
+                const ativos = data
+                    .filter((a) => a.status === "ativo")
+                    .sort((a, b) => {
+                        const pa = a.plano === "premium";
+                        const pb = b.plano === "premium";
+                        if (pa !== pb) return pa ? -1 : 1;
+                        return a.nome.localeCompare(b.nome);
+                    });
+                setAlunos(ativos);
             } catch (error) {
                 console.error("Erro ao listar alunos", error);
             } finally {
                 setLoading(false);
             }
         }
-        loadAlunos();
+        carregar();
     }, []);
 
-    // Lógica de Busca e Filtro
-    const alunosFiltrados = alunos.filter(aluno =>
-        aluno.nome.toLowerCase().includes(busca.toLowerCase())
-    );
+    const filtrados = useMemo(() => {
+        const termo = busca.trim().toLowerCase();
+        return termo ? alunos.filter((a) => a.nome.toLowerCase().includes(termo)) : alunos;
+    }, [alunos, busca]);
 
-    // Lógica de Paginação
-    const indexUltimo = paginaAtual * itensPorPagina;
-    const indexPrimeiro = indexUltimo - itensPorPagina;
-    const alunosAtuais = alunosFiltrados.slice(indexPrimeiro, indexUltimo);
-    const totalPaginas = Math.ceil(alunosFiltrados.length / itensPorPagina);
+    const totalPaginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA));
+    const paginaAtual = Math.min(pagina, totalPaginas);
+    const inicio = (paginaAtual - 1) * POR_PAGINA;
+    const visiveis = filtrados.slice(inicio, inicio + POR_PAGINA);
 
-    const mudarPagina = (numero) => setPaginaAtual(numero);
+    const abrir = (aluno) => navigate(`/app/diario/${aluno.id}`);
+    const serieTurma = (a) => [a.serie, a.turno].filter(Boolean).join(" · ");
 
     return (
-        <div className="min-h-screen bg-slate-50 p-6 md:p-10 font-sans text-slate-600">
-            <main className="max-w-5xl mx-auto space-y-8">
+        <Container>
+            <div className="mb-5">
+                <Title level={1} className="!mb-1">Diário escolar</Title>
+                <p className="text-slate-500">Pareceres por bimestre de cada aluno.</p>
+            </div>
 
-                {/* Cabeçalho */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                    <div>
-                        <h1 className="text-3xl font-bold text-slate-800 flex items-center gap-3">
-                            <GraduationCap className="text-indigo-600 w-8 h-8" />
-                            Diário de Classe
-                        </h1>
-                        <p className="text-slate-500 mt-2 text-sm max-w-md">
-                            Selecione um aluno abaixo para lançar frequências, notas e ocorrências no diário escolar.
-                        </p>
+            <div className="relative mb-5">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                <input
+                    type="text"
+                    placeholder="Buscar aluno por nome"
+                    aria-label="Buscar aluno por nome"
+                    value={busca}
+                    onChange={(e) => {
+                        setBusca(e.target.value);
+                        setPagina(1);
+                    }}
+                    className="w-full pl-11 pr-10 min-h-11 bg-white border border-slate-300 rounded-[10px] text-[15px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+                />
+                {busca && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setBusca("");
+                            setPagina(1);
+                        }}
+                        aria-label="Limpar busca"
+                        className="absolute right-0.5 top-1/2 -translate-y-1/2 h-10 w-10 flex items-center justify-center text-slate-400 hover:text-slate-600"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                )}
+            </div>
+
+            <section className={`${CARD} overflow-hidden`}>
+                {loading ? (
+                    <p className="p-8 text-slate-400 animate-pulse">Carregando alunos…</p>
+                ) : visiveis.length === 0 ? (
+                    <div className="flex flex-col items-center gap-2 p-12 text-slate-500">
+                        <User className="w-10 h-10 text-slate-300" />
+                        Nenhum aluno encontrado.
                     </div>
-                </div>
-
-                {/* Barra de Busca */}
-                <div className="bg-white p-2 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-2">
-                    <div className="relative flex-1">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-                        <input
-                            type="text"
-                            placeholder="Buscar aluno por nome..."
-                            className="w-full pl-12 pr-4 py-3 rounded-xl bg-transparent outline-none text-slate-700 placeholder:text-slate-400"
-                            value={busca}
-                            onChange={(e) => {
-                                setBusca(e.target.value);
-                                setPaginaAtual(1);
-                            }}
-                        />
-                    </div>
-                </div>
-
-                {/* Tabela de Alunos */}
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                            <thead className="bg-slate-50 text-slate-500 uppercase text-xs font-bold tracking-wider border-b border-slate-100">
-                                <tr>
-                                    <th className="p-5 pl-8">Aluno</th>
-                                    <th className="p-5">Plano</th>
-                                    <th className="p-5">Série/Turma</th>
-                                    <th className="p-5 text-right pr-8">Ação</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-50">
-                                {loading ? (
-                                    <tr>
-                                        <td colSpan="4" className="p-12 text-center text-slate-400 animate-pulse">
-                                            Carregando lista de alunos...
-                                        </td>
-                                    </tr>
-                                ) : alunosAtuais.length === 0 ? (
-                                    <tr>
-                                        <td colSpan="4" className="p-12 text-center">
-                                            <div className="flex flex-col items-center justify-center gap-2">
-                                                <User className="w-10 h-10 text-slate-200" />
-                                                <span className="text-slate-500">Nenhum aluno encontrado.</span>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    alunosAtuais.map((aluno) => {
-                                        const isPremium = aluno.plano === 'premium';
-                                        return (
-                                            <tr
-                                                key={aluno.id}
-                                                className="hover:bg-slate-50 transition cursor-pointer group"
-                                                onClick={() => navigate(`/app/diario/${aluno.id}`)}
-                                            >
-                                                <td className="p-4 pl-8">
-                                                    <div className="flex items-center gap-4">
-                                                        {/* Avatar / Foto */}
-                                                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold border-2 overflow-hidden ${isPremium ? 'bg-amber-50 text-amber-600 border-amber-100' : 'bg-slate-100 text-slate-500 border-white'
-                                                            }`}>
-                                                            {aluno.foto_url ? (
-                                                                <img src={aluno.foto_url} alt="" className="w-full h-full object-cover" />
-                                                            ) : (
-                                                                aluno.nome.charAt(0)
-                                                            )}
-                                                        </div>
-                                                        <div>
-                                                            <span className="font-bold text-slate-700 block">{aluno.nome}</span>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td className="p-4">
-                                                    {isPremium ? (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wide">
-                                                            <Crown size={10} className="fill-current" /> Premium
-                                                        </span>
-                                                    ) : (
-                                                        <span className="inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200 uppercase tracking-wide">
-                                                            Padrão
-                                                        </span>
-                                                    )}
-                                                </td>
-                                                <td className="p-4 text-sm font-medium text-slate-600">
-                                                    {aluno.serie || <span className="text-slate-300 italic">Sem enturmação</span>}
-                                                </td>
-                                                <td className="p-4 pr-8 text-right">
-                                                    <div className="inline-flex items-center gap-1 text-indigo-600 font-semibold text-sm group-hover:gap-2 transition-all">
-                                                        Abrir Diário <ChevronRight size={16} />
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {/* Rodapé de Paginação */}
-                    {totalPaginas > 1 && (
-                        <div className="flex items-center justify-between p-4 border-t border-slate-100 bg-slate-50/50">
-                            <span className="text-xs text-slate-400 font-medium ml-2">
-                                Mostrando {indexPrimeiro + 1} a {Math.min(indexUltimo, alunosFiltrados.length)} de {alunosFiltrados.length} alunos
-                            </span>
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => mudarPagina(paginaAtual - 1)}
-                                    disabled={paginaAtual === 1}
-                                    className="p-2 rounded-lg hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed text-slate-500 border border-transparent hover:border-slate-200 hover:shadow-sm transition"
-                                >
-                                    <ChevronLeft size={18} />
-                                </button>
-
-                                {Array.from({ length: totalPaginas }, (_, i) => {
-                                    const pageNum = i + 1;
-                                    // Lógica simples para não mostrar muitos botões se tiver muitas páginas
-                                    if (totalPaginas > 7 && Math.abs(pageNum - paginaAtual) > 2 && pageNum !== 1 && pageNum !== totalPaginas) {
-                                        if (Math.abs(pageNum - paginaAtual) === 3) return <span key={i} className="text-slate-300 self-end px-1">...</span>;
-                                        return null;
-                                    }
-
-                                    return (
-                                        <button
-                                            key={pageNum}
-                                            onClick={() => mudarPagina(pageNum)}
-                                            className={`w-9 h-9 rounded-lg text-xs font-bold transition flex items-center justify-center ${paginaAtual === pageNum
-                                                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
-                                                : 'text-slate-600 hover:bg-white border border-transparent hover:border-slate-200 hover:shadow-sm'
-                                                }`}
-                                        >
-                                            {pageNum}
-                                        </button>
-                                    );
-                                })}
-
-                                <button
-                                    onClick={() => mudarPagina(paginaAtual + 1)}
-                                    disabled={paginaAtual === totalPaginas}
-                                    className="p-2 rounded-lg hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed text-slate-500 border border-transparent hover:border-slate-200 hover:shadow-sm transition"
-                                >
-                                    <ChevronRight size={18} />
-                                </button>
-                            </div>
+                ) : (
+                    <>
+                        <div className="hidden lg:grid grid-cols-12 gap-4 px-6 py-3 text-xs font-bold uppercase tracking-wide text-slate-500 border-b border-slate-200 bg-slate-50">
+                            <span className="col-span-5">Aluno</span>
+                            <span className="col-span-2">Plano</span>
+                            <span className="col-span-3">Série / turma</span>
+                            <span className="col-span-2 text-right">Ação</span>
                         </div>
-                    )}
-                </div>
-            </main>
-        </div>
+                        <ul className="divide-y divide-slate-100">
+                            {visiveis.map((aluno) => (
+                                <li
+                                    key={aluno.id}
+                                    onClick={() => abrir(aluno)}
+                                    className="px-4 sm:px-6 py-3.5 lg:grid lg:grid-cols-12 lg:gap-4 lg:items-center flex flex-col gap-3 cursor-pointer hover:bg-slate-50"
+                                >
+                                    <div className="lg:col-span-5 flex items-center gap-3 min-w-0">
+                                        <Avatar aluno={aluno} />
+                                        <b className="text-slate-800 truncate">{aluno.nome}</b>
+                                    </div>
+                                    <div className="lg:col-span-2"><PlanoChip premium={aluno.plano === "premium"} /></div>
+                                    <div className="lg:col-span-3 text-sm text-slate-600">
+                                        {serieTurma(aluno) || <span className="text-slate-400">Sem enturmação</span>}
+                                    </div>
+                                    <div className="lg:col-span-2 lg:text-right">
+                                        <Button
+                                            variant="pastelBlue"
+                                            size="sm"
+                                            className="whitespace-nowrap"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                abrir(aluno);
+                                            }}
+                                        >
+                                            <BookOpen className="w-4 h-4" /> Abrir diário
+                                        </Button>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-t border-slate-200 text-sm text-slate-500">
+                            <span>
+                                Mostrando {inicio + 1}–{Math.min(inicio + POR_PAGINA, filtrados.length)} de {filtrados.length} aluno{filtrados.length !== 1 ? "s" : ""}
+                            </span>
+                            {totalPaginas > 1 && (
+                                <span className="flex gap-2">
+                                    <Button variant="outline" size="sm" disabled={paginaAtual === 1} onClick={() => setPagina(paginaAtual - 1)}>Anterior</Button>
+                                    <Button variant="outline" size="sm" disabled={paginaAtual === totalPaginas} onClick={() => setPagina(paginaAtual + 1)}>Próxima</Button>
+                                </span>
+                            )}
+                        </div>
+                    </>
+                )}
+            </section>
+        </Container>
     );
 }

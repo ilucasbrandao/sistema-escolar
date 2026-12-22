@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { toast } from "react-toastify";
 import api from "../../services/api";
 import { paginate } from "../../utils/paginate";
 
@@ -21,7 +22,7 @@ export function useTeachers(itemsPerPage = 10) {
         if (isMounted) setTeachers(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("❌ Erro ao buscar professores:", error.message);
-        alert("Não foi possível carregar a lista de professores.");
+        toast.error("Não foi possível carregar a lista de professores.");
       } finally {
         // CORRIGIDO: Era 'font-medium {'
         if (isMounted) setIsLoading(false);
@@ -83,20 +84,19 @@ export function useTeachers(itemsPerPage = 10) {
   }, []);
 
   const handleDelete = useCallback(async (id) => {
-    const confirmar = window.confirm(
-      "Tem certeza que deseja remover este(a) professor(a)? Todas as credenciais de acesso associadas também serão removidas.",
-    );
-
-    if (!confirmar) return;
-
+    // A confirmação é feita na tela (ConfirmDialog); aqui só se executa a exclusão
     try {
       await api.delete(`/professores/${id}`);
       setTeachers((prev) => prev.filter((t) => t.id !== id));
+      toast.success("Professor(a) removido(a).");
+      return true;
     } catch (error) {
       console.error("❌ Erro ao excluir professor:", error);
-      alert(
-        "Erro ao excluir professor(a). Verifique se existem registros vinculados.",
+      toast.error(
+        error.response?.data?.message ||
+          "Erro ao excluir professor(a). Verifique se existem registros vinculados.",
       );
+      return false;
     }
   }, []);
 

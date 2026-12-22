@@ -1,101 +1,118 @@
-import dayjs from "dayjs";
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { Trash2, ChevronLeftIcon } from "lucide-react";
+import dayjs from "dayjs";
 import api from "../../services/api";
 import { Container, Paragraph, Title } from "../../components/Container";
-import { ChevronLeftIcon, Trash } from "lucide-react";
 import { Button } from "../../components/Button";
+import { ConfirmarSenhaModal } from "../../components/ConfirmarSenhaModal";
+import { formatarParaBRL } from "../../utils/format";
 
 function formatarDataLegivel(dataISO) {
   if (!dataISO) return "—";
-  const [ano, mes, dia] = dataISO.split("T")[0].split("-");
-  return `${dia}/${mes}/${ano}`;
+  const d = dayjs(String(dataISO).split("T")[0]);
+  return d.isValid() ? d.format("DD/MM/YYYY") : "—";
+}
+
+function Linha({ rotulo, valor }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3.5 border-b border-slate-100 last:border-0">
+      <span className="text-sm font-semibold text-slate-500">{rotulo}</span>
+      <span className="text-base font-bold text-slate-800 tabular-nums text-right">{valor}</span>
+    </div>
+  );
 }
 
 export default function VisualizarDespesa() {
   const navigate = useNavigate();
   const { professorId, despesaId } = useParams();
-  const [despesa, setDespesa] = useState(null);
+  const voltarPara = professorId ? `/app/professores/${professorId}` : "/app/lancamentos";
+  const [item, setItem] = useState(null);
+  const [erro, setErro] = useState("");
+  const [confirmando, setConfirmando] = useState(false);
 
   useEffect(() => {
-    async function carregarDespesas() {
+    async function carregar() {
       try {
-        const response = await api.get(
-          `/despesa/professor/${professorId}/${despesaId}`,
-        );
-        setDespesa(response.data);
+        const response = await api.get(professorId ? `/despesa/professor/${professorId}/${despesaId}` : `/despesa/${despesaId}`);
+        setItem(response.data);
       } catch (error) {
-        console.error("Erro ao buscar despesa:", error);
+        console.error("Erro ao buscar a despesa:", error);
+        setErro(error.response?.data?.message || "Não foi possível carregar a despesa.");
       }
     }
-    carregarDespesas();
+    carregar();
   }, [professorId, despesaId]);
 
-  async function handleDelete() {
-    const senha = prompt("Digite a senha para excluir esta despesa:");
-    const senhaCorreta = import.meta.env.VITE_SENHA_EXCLUSAO;
-    if (senha !== senhaCorreta) {
-      alert("Senha incorreta. Exclusão cancelada.");
-      return;
-    }
-
-    const confirm = window.confirm(
-      "Tem certeza que deseja excluir esta despesa?",
-    );
-    if (!confirm) return;
-
-    try {
-      await api.delete(`/despesa/professor/${professorId}/${despesaId}`);
-      alert("Despesa excluída com sucesso!");
-      navigate(`/app/professores/${professorId}`);
-    } catch (error) {
-      console.error("Erro ao excluir despesa:", error);
-      alert("Erro ao excluir despesa.");
-    }
+  async function excluir(senha) {
+    await api.delete(`/despesa/${despesaId}`, { data: { senha } });
+    toast.success("Despesa excluída.");
+    setConfirmando(false);
+    navigate(voltarPara);
   }
 
-  if (!despesa) {
+  if (erro) {
+    return (
+      <Container>
+        <Paragraph muted>{erro}</Paragraph>
+        <Button variant="outline" className="mt-4" onClick={() => navigate(-1)}>
+          Voltar
+        </Button>
+      </Container>
+    );
+  }
+
+  if (!item) {
     return (
       <Container className="flex justify-center items-center h-full">
-        <Paragraph muted>Carregando despesa...</Paragraph>
+        <Paragraph muted>Carregando…</Paragraph>
       </Container>
     );
   }
 
   return (
     <Container>
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <header className="mb-6 flex items-start justify-between gap-3">
+        <div>
+          <Button
+            onClick={() => navigate(voltarPara)}
+            variant="ghost"
+            size="sm"
+            className="pl-0 text-slate-500 mb-1"
+          >
+            <ChevronLeftIcon className="w-5 h-5" /> Voltar
+          </Button>
+          <Title level={1} className="!mb-0">
+            Despesa
+          </Title>
+        </div>
         <Button
-          onClick={() => navigate(`/app/professores/${professorId}`)}
-          variant="neutral"
+          onClick={() => setConfirmando(true)}
+          variant="outline"
+          className="text-rose-600 border-rose-200 hover:bg-rose-50"
+          aria-label="Excluir a despesa"
         >
-          <ChevronLeftIcon className="w-5 h-5" /> Voltar
+          <Trash2 className="w-5 h-5" />
+          <span className="hidden sm:inline">Excluir</span>
         </Button>
-        <Title level={2}>Despesa</Title>
-        <Button onClick={handleDelete} variant="danger" title="Excluir Despesa">
-          <Trash className="w-5 h-5" />
-        </Button>
+      </header>
+
+      <div className="max-w-xl bg-white rounded-2xl border border-slate-200 shadow-[0_1px_2px_rgba(58,40,20,.06),0_8px_24px_rgba(58,40,20,.05)] px-5">
+        <Linha rotulo="Valor" valor={item.valor ? formatarParaBRL(Number(item.valor)) : "R$ —"} />
+        <Linha rotulo="Data do pagamento" valor={formatarDataLegivel(item.data_pagamento)} />
+        <Linha rotulo="Mês de referência" valor={`${String(item.mes_referencia ?? "").padStart(2, "0")}/${item.ano_referencia ?? ""}`} />
+        {item.descricao ? <Linha rotulo="Descrição" valor={item.descricao} /> : null}
       </div>
 
-      {/* Card de dados */}
-      <div className="bg-white rounded-md shadow-sm p-4 space-y-2 text-sm text-slate-700">
-        <Paragraph>
-          <strong>Valor:</strong>
-          {!despesa.valor
-            ? "R$ —"
-            : `R$ ${Number(despesa.valor).toFixed(2).replace(".", ",")}`}
-        </Paragraph>
-
-        <Paragraph>
-          <strong>Data de Pagamento:</strong>{" "}
-          {formatarDataLegivel(despesa.data_pagamento)}
-        </Paragraph>
-        <Paragraph>
-          <strong>Mês Referente:</strong> {despesa.mes_referencia}/
-          {despesa.ano_referencia}
-        </Paragraph>
-      </div>
+      <ConfirmarSenhaModal
+        aberto={confirmando}
+        titulo="Excluir a despesa?"
+        descricao="Esta ação não pode ser desfeita. Digite sua senha para confirmar."
+        textoConfirmar="Excluir"
+        onConfirmar={excluir}
+        onCancelar={() => setConfirmando(false)}
+      />
     </Container>
   );
 }

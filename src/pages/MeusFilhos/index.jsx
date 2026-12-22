@@ -1,24 +1,26 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  ArrowRight,
+  CalendarDays,
+  GraduationCap,
+  LogOut,
+  MessageCircle,
+  User,
+} from "lucide-react";
 import api from "../../services/api";
 import Footer from "../../components/Footer";
-import {
-  LogOut,
-  User,
-  ArrowRight,
-  Camera,
-  GraduationCap,
-  CalendarDays,
-  MessageCircle,
-} from "lucide-react";
-
-// IMPORTANDO AS CONFIGURAÇÕES ESTÁTICAS
+import { Button } from "../../components/Button";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
+import logo from "../../assets/favicon.png";
 import { SCHOOL_INFO } from "../../config/schoolConfig";
 
-// Componente de Banner de Marketing
+const CARD =
+  "bg-white rounded-2xl border border-slate-200 shadow-[0_1px_2px_rgba(58,40,20,.06),0_8px_24px_rgba(58,40,20,.05)]";
+
+// Banner de destaque (configurado em schoolConfig)
 const MarketingBanner = () => {
   const { banner, whatsapp } = SCHOOL_INFO;
-
   if (!banner.ativo) return null;
 
   const handleAction = () => {
@@ -26,26 +28,26 @@ const MarketingBanner = () => {
       window.open(banner.link, "_blank");
     } else {
       window.open(
-        `https://wa.me/${whatsapp}?text=Olá, gostaria de saber sobre: ${banner.titulo}`,
+        `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Olá, gostaria de saber sobre: ${banner.titulo}`)}`,
         "_blank",
       );
     }
   };
 
   return (
-    <div className="mb-8 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-3xl p-6 text-white shadow-lg relative overflow-hidden animate-fade-in">
+    <div className="mb-8 bg-sidebar rounded-2xl p-6 text-white relative overflow-hidden">
       <div className="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-white opacity-10 rounded-full blur-2xl"></div>
       <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
           <span className="bg-white/20 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">
             Destaque
           </span>
-          <h3 className="text-xl font-bold mb-1">{banner.titulo}</h3>
-          <p className="text-indigo-100 text-sm max-w-md">{banner.mensagem}</p>
+          <h3 className="text-xl font-extrabold mb-1">{banner.titulo}</h3>
+          <p className="text-white/80 text-sm max-w-md">{banner.mensagem}</p>
         </div>
         <button
           onClick={handleAction}
-          className="bg-white text-indigo-700 font-bold px-6 py-2.5 rounded-xl shadow-md hover:bg-indigo-50 transition text-sm whitespace-nowrap"
+          className="bg-white text-brown font-bold px-6 min-h-11 rounded-[10px] hover:bg-slate-50 transition text-sm whitespace-nowrap"
         >
           {banner.texto_botao}
         </button>
@@ -57,47 +59,11 @@ const MarketingBanner = () => {
 export default function MeusFilhos() {
   const [filhos, setFilhos] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [uploadingId, setUploadingId] = useState(null);
+  const [confirmarSaida, setConfirmarSaida] = useState(false);
   const navigate = useNavigate();
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
 
-  // =========================
-  // Upload de foto
-  // =========================
-  async function handleUploadFoto(e, alunoId) {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    // Validação simples de tamanho (ex: 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      alert("A foto deve ter no máximo 5MB.");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("foto", file);
-    setUploadingId(alunoId); // Ativa loading no card específico
-
-    try {
-      await api.patch(`/app/alunos/${alunoId}/foto`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      // Recarrega a lista para pegar a nova URL
-      const { data } = await api.get("/app/alunos/meus-filhos");
-      setFilhos(data);
-    } catch (error) {
-      console.error("Erro ao enviar foto:", error);
-      alert("Erro ao atualizar a foto. Tente novamente.");
-    } finally {
-      setUploadingId(null);
-    }
-  }
-
-  // =========================
-  // Buscar filhos
-  // =========================
   useEffect(() => {
     async function loadFilhos() {
       try {
@@ -116,49 +82,42 @@ export default function MeusFilhos() {
     loadFilhos();
   }, [navigate]);
 
-  function handleLogout() {
-    if (window.confirm("Deseja sair do portal?")) {
-      localStorage.clear();
-      navigate("/login");
-    }
+  function sair() {
+    localStorage.clear();
+    navigate("/login");
   }
 
   function openSecretaria() {
     window.open(`https://wa.me/${SCHOOL_INFO.whatsapp}`, "_blank");
   }
 
-  // Função auxiliar para disparar o input file sem usar ID
-  const triggerFileInput = (alunoId) => {
-    const input = document.getElementById(`input-foto-${alunoId}`);
-    if (input) input.click();
-  };
-
   return (
-    <div className="min-h-screen bg-slate-50 font-sans">
-      <header className="bg-white sticky top-0 z-30 shadow-sm border-b border-slate-100">
-        <div className="max-w-5xl mx-auto px-6 h-20 flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-cyan-600 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-cyan-200">
-              {SCHOOL_INFO.logo_texto}
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-slate-800 leading-tight">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      <header className="bg-sidebar sticky top-0 z-30">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-[72px] flex justify-between items-center">
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src={logo}
+              alt=""
+              className="w-10 h-10 rounded-[10px] bg-white object-contain shrink-0"
+            />
+            <div className="min-w-0">
+              <h1 className="text-[15px] font-extrabold text-white leading-tight truncate">
                 {SCHOOL_INFO.nome}
               </h1>
-              <p className="text-xs text-slate-500">Portal do Responsável</p>
+              <p className="text-xs text-white/70">Portal do Responsável</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="hidden md:block text-right pr-4 border-r border-slate-200">
-              <p className="text-sm font-bold text-slate-700">
-                Olá, {user.nome?.split(" ")[0]}
-              </p>
-            </div>
+          <div className="flex items-center gap-2 sm:gap-4">
+            <p className="hidden sm:block text-sm font-bold text-white">
+              Olá, {user.nome?.split(" ")[0]}
+            </p>
             <button
-              onClick={handleLogout}
-              className="p-2 text-slate-400 hover:text-red-600 transition"
+              onClick={() => setConfirmarSaida(true)}
+              className="h-11 w-11 flex items-center justify-center rounded-[10px] text-white/80 hover:bg-white/10 hover:text-white transition"
               title="Sair"
+              aria-label="Sair"
             >
               <LogOut size={20} />
             </button>
@@ -166,21 +125,22 @@ export default function MeusFilhos() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-6 py-8">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8">
         <MarketingBanner />
 
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-            <GraduationCap className="text-cyan-600" /> Área do Aluno
-          </h2>
+        <div className="mb-6">
+          <h2 className="text-2xl font-extrabold text-brown">Meus filhos</h2>
+          <p className="text-slate-500 mt-1">
+            Acompanhe os pareceres de cada aluno.
+          </p>
         </div>
 
         {loading ? (
           <div className="flex justify-center py-20">
-            <div className="animate-spin rounded-full h-10 w-10 border-4 border-slate-200 border-t-cyan-600"></div>
+            <div className="animate-spin rounded-full h-10 w-10 border-4 border-slate-200 border-t-blue-500"></div>
           </div>
         ) : filhos.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-3xl shadow-sm border border-dashed border-slate-300">
+          <div className={`${CARD} text-center py-16 px-6`}>
             <User className="text-slate-300 w-16 h-16 mx-auto mb-4" />
             <h3 className="text-lg font-bold text-slate-700">
               Nenhum aluno encontrado
@@ -188,101 +148,60 @@ export default function MeusFilhos() {
             <p className="text-slate-500 text-sm mt-2">
               Entre em contato com a secretaria.
             </p>
-            <button
-              onClick={openSecretaria}
-              className="mt-6 px-6 py-2 bg-cyan-600 text-white rounded-full text-sm font-medium hover:bg-cyan-700 transition"
-            >
-              Falar com Secretaria
-            </button>
+            <Button className="mt-6" onClick={openSecretaria}>
+              <MessageCircle className="w-5 h-5" /> Falar com a secretaria
+            </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {filhos.map((filho) => (
-              <div
-                key={filho.id}
-                className="group bg-white rounded-3xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:border-cyan-100 transition-all duration-300 relative overflow-hidden"
-              >
-                <div className="flex items-start gap-5 relative z-10">
-                  {/* ÁREA DA FOTO */}
-                  <div className="relative shrink-0">
-                    <div
-                      className="w-24 h-24 rounded-2xl overflow-hidden bg-slate-100 cursor-pointer shadow-sm group-hover:ring-4 ring-cyan-50 transition-all relative"
-                      onClick={() => triggerFileInput(filho.id)}
-                    >
-                      {uploadingId === filho.id ? (
-                        <div className="w-full h-full flex items-center justify-center bg-slate-200">
-                          <div className="animate-spin rounded-full h-6 w-6 border-2 border-slate-400 border-t-cyan-600"></div>
-                        </div>
-                      ) : filho.foto_url ? (
-                        <img
-                          src={`${filho.foto_url}?t=${new Date().getTime()}`}
-                          alt={filho.nome}
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            e.target.src = "https://placehold.co/100?text=Foto";
-                          }} // Fallback simples
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-slate-400">
-                          <User size={32} />
-                        </div>
-                      )}
-
-                      {/* Overlay de Câmera (só aparece se não estiver carregando) */}
-                      {uploadingId !== filho.id && (
-                        <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Camera className="text-white w-8 h-8 drop-shadow-md" />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* INPUT OCULTO - FORA DA DIV CLICÁVEL VISUALMENTE MAS LOGICAMENTE VINCULADO */}
-                    <input
-                      type="file"
-                      id={`input-foto-${filho.id}`}
-                      hidden
-                      accept="image/*"
-                      onChange={(e) => handleUploadFoto(e, filho.id)}
+              <div key={filho.id} className={`${CARD} p-5 sm:p-6`}>
+                <div className="flex items-center gap-5">
+                  {/* Foto somente leitura: quem troca a foto é a administração */}
+                  {filho.foto_url ? (
+                    <img
+                      src={filho.foto_url}
+                      alt={filho.nome}
+                      className="w-20 h-20 shrink-0 rounded-full object-cover bg-slate-100"
+                      onError={(e) => {
+                        e.target.style.display = "none";
+                      }}
                     />
-                  </div>
+                  ) : (
+                    <span className="w-20 h-20 shrink-0 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center text-3xl font-extrabold">
+                      {filho.nome.charAt(0).toUpperCase()}
+                    </span>
+                  )}
 
-                  {/* DADOS */}
-                  <div className="flex-1 pt-1">
+                  <div className="flex-1 min-w-0">
                     <h3
-                      className="text-lg font-bold text-slate-800 line-clamp-1"
+                      className="text-lg font-extrabold text-brown truncate"
                       title={filho.nome}
                     >
                       {filho.nome}
                     </h3>
-                    <div className="mt-2 space-y-1.5">
-                      <p className="text-xs font-medium text-slate-500 flex items-center gap-2 bg-slate-50 py-1 px-2 rounded-lg w-fit">
-                        <GraduationCap size={14} className="text-cyan-600" />
-                        {filho.serie || "Série não def."}
-                      </p>
-                      <p className="text-xs font-medium text-slate-500 flex items-center gap-2 bg-slate-50 py-1 px-2 rounded-lg w-fit">
-                        <CalendarDays size={14} className="text-cyan-600" />
-                        {filho.turno || "Turno não def."}
-                      </p>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 text-slate-600 px-2.5 py-1 text-[13px] font-bold">
+                        <GraduationCap size={14} />{" "}
+                        {filho.serie || "Série não definida"}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 text-slate-600 px-2.5 py-1 text-[13px] font-bold">
+                        <CalendarDays size={14} />{" "}
+                        {filho.turno || "Turno não definido"}
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                {/* AÇÕES */}
-                <div className="mt-6 pt-4 border-t border-slate-50 grid grid-cols-2 gap-3">
-                  <button
-                    className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-50 text-slate-600 text-xs font-bold hover:bg-slate-100 transition"
-                    onClick={openSecretaria}
-                  >
-                    <MessageCircle size={16} />
-                    Secretaria
-                  </button>
-                  <button
-                    className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-bold shadow-md shadow-cyan-100 hover:bg-cyan-700 transition"
+                <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-3">
+                  <Button variant="outline" onClick={openSecretaria}>
+                    <MessageCircle size={18} /> Secretaria
+                  </Button>
+                  <Button
                     onClick={() => navigate(`/meus-filhos/diario/${filho.id}`)}
                   >
-                    Ver Diário
-                    <ArrowRight size={16} />
-                  </button>
+                    Ver diário <ArrowRight size={18} />
+                  </Button>
                 </div>
               </div>
             ))}
@@ -291,6 +210,14 @@ export default function MeusFilhos() {
       </main>
 
       <Footer />
+
+      <ConfirmDialog
+        aberto={confirmarSaida}
+        titulo="Deseja sair do portal?"
+        textoConfirmar="Sair"
+        onConfirmar={sair}
+        onCancelar={() => setConfirmarSaida(false)}
+      />
     </div>
   );
 }

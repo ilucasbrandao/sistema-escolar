@@ -1,6 +1,6 @@
 export const Field = ({ label, children, error }) => (
     <div>
-        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5 ml-1">
+        <label className="block text-[13px] font-bold text-brown mb-1.5">
             {label}
         </label>
         {children}

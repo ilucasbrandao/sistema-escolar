@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { toast } from "react-toastify";
 import api from "../services/api";
 
 export function useAlunos() {
@@ -110,17 +111,34 @@ export function useAlunos() {
     professorFilter,
   ]);
 
+  // Inativa ou reativa sem apagar nada (mensalidades, pareceres e vínculos ficam guardados)
+  const alterarStatus = async (id, status) => {
+    try {
+      await api.patch(`/alunos/${id}/status`, { status });
+      setStudents((prev) => prev.map((s) => (s.id === id ? { ...s, status } : s)));
+      toast.success(status === "inativo" ? "Aluno inativado." : "Aluno reativado.");
+      return true;
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Não foi possível alterar a situação do aluno.");
+      return false;
+    }
+  };
+
+  // A confirmação é feita na tela (ConfirmDialog); aqui só se executa a exclusão
   const handleDelete = async (id) => {
-    if (!window.confirm("Deseja remover este registro?")) return;
     try {
       await api.delete(`/alunos/${id}`);
       setStudents((prev) => prev.filter((s) => s.id !== id));
+      toast.success("Aluno removido.");
+      return true;
     } catch (error) {
-      alert("Erro ao excluir aluno.");
+      toast.error(error.response?.data?.message || "Erro ao excluir aluno.");
+      return false;
     }
   };
 
   return {
+    alterarStatus,
     students: filteredStudents,
     professoresList,
     seriesList,
@@ -140,5 +158,7 @@ export function useAlunos() {
     itemsPerPage,
     handleDelete,
     totalItems: filteredStudents.length,
+    totalAtivos: students.filter((s) => s.status === "ativo").length,
+    totalInativos: students.filter((s) => s.status === "inativo").length,
   };
 }

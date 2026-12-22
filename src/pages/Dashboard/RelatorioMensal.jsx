@@ -60,14 +60,21 @@ export default function RelatorioMensal() {
         carregarRelatorio();
     }, [mes, ano]);
 
-    if (loading) return <div className="flex h-screen items-center justify-center text-slate-500">Gerando relatório...</div>;
-    if (error) return <div className="text-red-600 text-center mt-10">{error}</div>;
+    if (loading) return <div className="p-8 text-slate-400 animate-pulse">Gerando relatório…</div>;
+    if (error) {
+        return (
+            <div className="p-8">
+                <p className="text-[#A8322B] font-semibold mb-4">{error}</p>
+                <Button variant="outline" onClick={() => navigate(-1)}>Voltar</Button>
+            </div>
+        );
+    }
 
     // Cálculo simples de Ticket Médio (evita divisão por zero)
     const ticketMedio = dados.alunos_status > 0 ? (dados.total_receitas / dados.alunos_status) : 0;
 
     return (
-        <div className="min-h-screen bg-slate-100 py-8 print:bg-white print:p-0 font-sans">
+        <div className="min-h-screen py-6 lg:py-8 px-4 lg:px-10 print:bg-white print:p-0">
 
             {/* Estilos globais de impressão para forçar cores */}
             <style>{`
@@ -79,13 +86,13 @@ export default function RelatorioMensal() {
 
             {/* Barra de Controle (Não sai na impressão) */}
             <div className="max-w-[210mm] mx-auto mb-6 flex justify-between items-center print:hidden px-4 sm:px-0">
-                <Button onClick={() => navigate(-1)} variant="secondary" className="flex items-center gap-2">
+                <Button onClick={() => navigate(-1)} variant="outline">
                     <ChevronLeftIcon className="w-4 h-4" /> Voltar
                 </Button>
                 <div className="text-sm text-slate-500 hidden sm:block">
-                    Dica: Digite suas observações abaixo antes de imprimir.
+                    Dica: escreva as observações abaixo antes de imprimir.
                 </div>
-                <Button onClick={() => window.print()} className="bg-blue-600 text-white flex items-center gap-2 shadow-md hover:bg-blue-700">
+                <Button onClick={() => window.print()}>
                     <Printer className="w-4 h-4" /> Imprimir Relatório
                 </Button>
             </div>

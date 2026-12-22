@@ -40,26 +40,25 @@ export function EditarFuncionario() {
     return (
         <Container className="pb-28">
             {/* Header */}
-            <header className="flex items-center justify-between mb-8 pb-4 border-b border-slate-100">
-                <div className="flex items-center gap-3">
+            <header className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
                     <Button
                         type="button"
                         variant="ghost"
+                        size="sm"
                         onClick={() => navigate("/app/professores")}
-                        className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
+                        className="pl-0 text-slate-500 hover:text-slate-800 mb-1"
                     >
-                        <ChevronLeftIcon className="w-5 h-5" />
+                        <ChevronLeftIcon className="w-5 h-5" /> Voltar para professores
                     </Button>
-                    <div>
-                        <Title level={2} className="!mb-0 text-2xl font-bold text-slate-800">
-                            Editar Professor
-                        </Title>
-                        <span className="text-xs text-slate-400 font-mono">ID #{id}</span>
-                    </div>
+                    <Title level={1} className="!mb-0">
+                        Editar professor
+                    </Title>
+                    <p className="text-sm text-slate-500 mt-1">ID #{id}</p>
                 </div>
             </header>
 
-            <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl mx-auto">
+            <form onSubmit={handleSubmit} className="space-y-5 max-w-4xl">
                 {/* 1. Dados Pessoais & Credenciais */}
                 <PersonalInfoSection
                     formData={formData}
@@ -81,13 +80,13 @@ export function EditarFuncionario() {
                 />
 
                 {/* Footer Flutuante / Sticky */}
-                <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 p-4 z-40 shadow-lg">
-                    <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+                <div className="fixed bottom-0 left-0 right-0 lg:left-64 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 sm:px-6 lg:px-10 py-3 z-40">
+                    <div className="max-w-4xl flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={() => navigate("/app/professores")}
-                            className="hidden sm:inline-flex text-slate-600 hover:bg-slate-100"
+                            
                         >
                             Descartar
                         </Button>
@@ -95,7 +94,7 @@ export function EditarFuncionario() {
                         <Button
                             type="submit"
                             disabled={isSaving}
-                            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-blue-200 transition flex items-center gap-2 min-w-[200px] justify-center ml-auto"
+                            size="lg" className="sm:min-w-[220px] sm:ml-auto"
                         >
                             {isSaving ? (
                                 <>

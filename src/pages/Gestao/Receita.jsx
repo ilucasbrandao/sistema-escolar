@@ -1,17 +1,12 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Container, Title } from "../../components/Container";
-import { Field } from "../../components/Field";
-import { FormCard } from "../../components/FormCard";
-import { inputBaseClass } from "../../components/InputBaseClass";
 import { Button } from "../../components/Button";
 import { useReceitaForm } from "../../hooks/useReceitaForm";
-import {
-  ChevronLeftIcon,
-  Wallet,
-  FileText,
-  User,
-  DollarSign,
-} from "lucide-react";
+import { PainelLateral } from "../../components/PainelLateral";
+import { Campo, inputCls } from "../../components/PaginaForm";
+import { formatarParaBRL } from "../../utils/format";
+import { Check } from "lucide-react";
+
+const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
 export default function CadastroReceita() {
   const navigate = useNavigate();
@@ -19,143 +14,76 @@ export default function CadastroReceita() {
   const { formData, alunos, isLoading, handleChange, handleSubmit, hojeISO } =
     useReceitaForm(searchParams);
 
+  const aluno = alunos.find((a) => String(a.id) === String(formData.id_aluno));
+  const anoAtual = new Date().getFullYear();
+  const anos = [anoAtual - 1, anoAtual, anoAtual + 1];
+
   return (
-    <Container>
-      <header className="flex items-center justify-between mb-6">
-        <Button
-          variant="ghost"
-          onClick={() => navigate("/app/lancamentos")}
-          className="pl-0 text-slate-500"
-        >
-          <ChevronLeftIcon className="w-5 h-5 mr-1" /> Voltar
-        </Button>
-        <Title level={2} className="!mb-0">
-          Nova Receita
-        </Title>
-      </header>
+    <PainelLateral
+      titulo="Lançar mensalidade"
+      subtitulo="Escolha o aluno e confirme o valor recebido."
+      voltarPara="/app/lancamentos"
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5 flex-1">
+        <Campo rotulo="Aluno *">
+          <select name="id_aluno" value={formData.id_aluno} onChange={handleChange} className={inputCls} required>
+            <option value="">Selecione um aluno ativo</option>
+            {alunos.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.nome}{a.serie ? ` · ${a.serie}` : ""}
+              </option>
+            ))}
+          </select>
+        </Campo>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-6 max-w-4xl mx-auto pb-10"
-      >
-        <FormCard
-          title="Aluno Pagante"
-          icon={User}
-          iconColor="bg-blue-50 text-blue-600"
-        >
-          <Field label="Selecione o Aluno *">
-            <div className="relative">
-              <select
-                name="id_aluno"
-                value={formData.id_aluno}
-                onChange={handleChange}
-                className={`${inputBaseClass} pl-10 bg-white`}
-                required
-              >
-                <option value="">Selecione um aluno ativo...</option>
-                {alunos.map((aluno) => (
-                  <option key={aluno.id} value={aluno.id}>
-                    {aluno.nome}
-                  </option>
-                ))}
-              </select>
-              <User className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
-            </div>
-          </Field>
-        </FormCard>
+        <div className="grid grid-cols-2 gap-4">
+          <Campo rotulo="Competência (mês)">
+            <select name="mes_referencia" value={formData.mes_referencia} onChange={handleChange} className={inputCls}>
+              {MESES.map((m, i) => (
+                <option key={m} value={i + 1}>{m}</option>
+              ))}
+            </select>
+          </Campo>
+          <Campo rotulo="Ano">
+            <select name="ano_referencia" value={formData.ano_referencia} onChange={handleChange} className={inputCls}>
+              {anos.map((a) => (
+                <option key={a} value={a}>{a}</option>
+              ))}
+            </select>
+          </Campo>
+        </div>
 
-        <FormCard
-          title="Dados do Pagamento"
-          icon={DollarSign}
-          iconColor="bg-green-50 text-green-600"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <Field label="Valor Recebido (R$) *">
-              <input
-                type="number"
-                name="valor"
-                value={formData.valor}
-                onChange={handleChange}
-                className={`${inputBaseClass} text-lg font-bold text-green-600`}
-                step="0.01"
-                required
-              />
-            </Field>
+        <div className="grid grid-cols-2 gap-4">
+          <Campo rotulo="Valor recebido (R$) *">
+            <input type="number" name="valor" value={formData.valor} onChange={handleChange} className={`${inputCls} font-bold text-[#1F7A52]`} step="0.01" inputMode="decimal" min="0.01" required />
+          </Campo>
+          <Campo rotulo="Data do pagamento *">
+            <input type="date" name="data_pagamento" value={formData.data_pagamento} onChange={handleChange} max={hojeISO} className={inputCls} required />
+          </Campo>
+        </div>
 
-            <Field label="Data do Pagamento *">
-              <input
-                type="date"
-                name="data_pagamento"
-                value={formData.data_pagamento}
-                onChange={handleChange}
-                max={hojeISO}
-                className={inputBaseClass}
-                required
-              />
-            </Field>
-
-            <div className="grid grid-cols-2 gap-4 md:col-span-2">
-              <Field label="Mês Referência">
-                <input
-                  type="number"
-                  name="mes_referencia"
-                  value={formData.mes_referencia}
-                  onChange={handleChange}
-                  className={inputBaseClass}
-                  min="1"
-                  max="12"
-                />
-              </Field>
-              <Field label="Ano Referência">
-                <input
-                  type="number"
-                  name="ano_referencia"
-                  value={formData.ano_referencia}
-                  onChange={handleChange}
-                  className={inputBaseClass}
-                />
-              </Field>
-            </div>
+        {aluno?.dia_vencimento && (
+          <div className="bg-blue-50 rounded-xl px-4 py-3.5 text-sm leading-relaxed text-blue-700">
+            <b>Vencimento:</b> todo dia {aluno.dia_vencimento}
+            {aluno.valor_mensalidade ? ` · mensalidade de ${formatarParaBRL(aluno.valor_mensalidade)}` : ""}.
+            <br />
+            Há tolerância de 3 dias antes de contar como atraso.
           </div>
-        </FormCard>
+        )}
 
-        <FormCard
-          title="Descrição (Automática)"
-          icon={FileText}
-          iconColor="bg-slate-50 text-slate-500"
-        >
-          <textarea
-            name="descricao"
-            value={formData.descricao}
-            onChange={handleChange}
-            className={`${inputBaseClass} min-h-[80px]`}
-          />
-        </FormCard>
+        <Campo rotulo="Descrição (gerada automaticamente)" dica="Você pode editar.">
+          <textarea name="descricao" value={formData.descricao} onChange={handleChange} className={`${inputCls} py-3 min-h-[80px]`} />
+        </Campo>
 
-        <footer className="flex items-center justify-end gap-4 pt-4">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => navigate("app/lancamentos")}
-            className="text-slate-500"
-          >
+        <div className="mt-auto flex flex-wrap gap-3 pt-4 border-t border-slate-200">
+          <Button type="button" variant="outline" onClick={() => navigate("/app/lancamentos")}>
             Cancelar
           </Button>
-          <Button
-            type="submit"
-            disabled={isLoading}
-            className="bg-green-600 hover:bg-green-700 text-white min-w-[200px] h-12 shadow-lg"
-          >
-            {isLoading ? (
-              "Salvando..."
-            ) : (
-              <span className="flex items-center gap-2">
-                <Wallet className="w-5 h-5" /> Confirmar Recebimento
-              </span>
-            )}
+          <Button type="submit" disabled={isLoading} className="flex-1">
+            {isLoading ? "Salvando…" : <><Check className="w-5 h-5" /> Confirmar recebimento</>}
           </Button>
-        </footer>
+        </div>
       </form>
-    </Container>
+    </PainelLateral>
   );
 }

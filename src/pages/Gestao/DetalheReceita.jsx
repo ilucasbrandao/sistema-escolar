@@ -1,100 +1,117 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Container, Paragraph, Title } from "../../components/Container";
-import { Trash, ChevronLeftIcon } from "lucide-react";
-import api from "../../services/api";
+import { toast } from "react-toastify";
+import { Trash2, ChevronLeftIcon } from "lucide-react";
 import dayjs from "dayjs";
+import api from "../../services/api";
+import { Container, Paragraph, Title } from "../../components/Container";
 import { Button } from "../../components/Button";
+import { ConfirmarSenhaModal } from "../../components/ConfirmarSenhaModal";
+import { formatarParaBRL } from "../../utils/format";
 
 function formatarDataLegivel(dataISO) {
-    if (!dataISO || !dayjs(dataISO).isValid()) return "—";
-    return dayjs(dataISO).format("DD/MM/YYYY");
+  if (!dataISO) return "—";
+  const d = dayjs(String(dataISO).split("T")[0]);
+  return d.isValid() ? d.format("DD/MM/YYYY") : "—";
+}
+
+function Linha({ rotulo, valor }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3.5 border-b border-slate-100 last:border-0">
+      <span className="text-sm font-semibold text-slate-500">{rotulo}</span>
+      <span className="text-base font-bold text-slate-800 tabular-nums text-right">{valor}</span>
+    </div>
+  );
 }
 
 export default function VisualizarReceita() {
-    const navigate = useNavigate();
-    const { alunoId, receitaId } = useParams();
-    const [receita, setReceita] = useState(null);
+  const navigate = useNavigate();
+  const { receitaId } = useParams();
+  const [item, setItem] = useState(null);
+  const [erro, setErro] = useState("");
+  const [confirmando, setConfirmando] = useState(false);
 
-    useEffect(() => {
-        async function carregarMensalidade() {
-            try {
-                const response = await api.get(
-                    `/receitas/aluno/${alunoId}/${receitaId}`
-                );
-                setReceita(response.data);
-            } catch (error) {
-                console.error("Erro ao buscar mensalidade:", error);
-            }
-        }
-        carregarMensalidade();
-    }, [alunoId, receitaId]);
-
-    async function handleDelete() {
-        const senha = prompt("Digite a senha para excluir esta mensalidade:");
-        const senhaCorreta = import.meta.env.VITE_SENHA_EXCLUSAO;
-        if (senha !== senhaCorreta) {
-            alert("Senha incorreta. Exclusão cancelada.");
-            return;
-        }
-
-        const confirm = window.confirm(
-            "Tem certeza que deseja excluir esta mensalidade?"
-        );
-        if (!confirm) return;
-
-        try {
-            await api.delete(`/receitas/${receitaId}`);
-            alert("Mensalidade excluída com sucesso!");
-            navigate(`/app/alunos/${alunoId}`);
-        } catch (error) {
-            console.error("Erro ao excluir mensalidade:", error);
-            alert("Erro ao excluir mensalidade.");
-        }
+  useEffect(() => {
+    async function carregar() {
+      try {
+        const response = await api.get(`/receitas/${receitaId}`);
+        setItem(response.data);
+      } catch (error) {
+        console.error("Erro ao buscar a mensalidade:", error);
+        setErro(error.response?.data?.message || "Não foi possível carregar a mensalidade.");
+      }
     }
+    carregar();
+  }, [receitaId]);
 
-    if (!receita) {
-        return (
-            <Container className="flex justify-center items-center h-full">
-                <Paragraph muted>Carregando mensalidade...</Paragraph>
-            </Container>
-        );
-    }
+  async function excluir(senha) {
+    await api.delete(`/receitas/${receitaId}`, { data: { senha } });
+    toast.success("Mensalidade excluída.");
+    setConfirmando(false);
+    navigate("/app/lancamentos");
+  }
 
+  if (erro) {
     return (
-        <Container>
-            {/* Header */}
-            <div className="flex justify-between items-center mb-6">
-                <Button
-                    onClick={() => navigate(`/app/alunos/${alunoId}`)}
-                    variant="neutral"
-                >
-                    <ChevronLeftIcon className="w-5 h-5" /> Voltar
-                </Button>
-                <Title level={2}>Mensalidade</Title>
-                <Button
-                    onClick={handleDelete}
-                    variant="danger"
-                    title="Excluir Mensalidade"
-                >
-                    <Trash className="w-5 h-5" />
-                </Button>
-            </div>
-
-            {/* Card de dados */}
-            <div className="bg-white rounded-md shadow-sm p-4 space-y-2 text-sm text-slate-700">
-                <Paragraph>
-                    <strong>Valor:</strong> R$ {receita.valor}
-                </Paragraph>
-                <Paragraph>
-                    <strong>Data de Pagamento:</strong>
-                    {formatarDataLegivel(receita.data_pagamento)}
-                </Paragraph>
-                <Paragraph>
-                    <strong>Mês Referente:</strong> {receita.mes_referencia}/
-                    {receita.ano_referencia}
-                </Paragraph>
-            </div>
-        </Container>
+      <Container>
+        <Paragraph muted>{erro}</Paragraph>
+        <Button variant="outline" className="mt-4" onClick={() => navigate(-1)}>
+          Voltar
+        </Button>
+      </Container>
     );
+  }
+
+  if (!item) {
+    return (
+      <Container className="flex justify-center items-center h-full">
+        <Paragraph muted>Carregando…</Paragraph>
+      </Container>
+    );
+  }
+
+  return (
+    <Container>
+      <header className="mb-6 flex items-start justify-between gap-3">
+        <div>
+          <Button
+            onClick={() => navigate("/app/lancamentos")}
+            variant="ghost"
+            size="sm"
+            className="pl-0 text-slate-500 mb-1"
+          >
+            <ChevronLeftIcon className="w-5 h-5" /> Voltar ao financeiro
+          </Button>
+          <Title level={1} className="!mb-0">
+            Mensalidade
+          </Title>
+        </div>
+        <Button
+          onClick={() => setConfirmando(true)}
+          variant="outline"
+          className="text-rose-600 border-rose-200 hover:bg-rose-50"
+          aria-label="Excluir a mensalidade"
+        >
+          <Trash2 className="w-5 h-5" />
+          <span className="hidden sm:inline">Excluir</span>
+        </Button>
+      </header>
+
+      <div className="max-w-xl bg-white rounded-2xl border border-slate-200 shadow-[0_1px_2px_rgba(58,40,20,.06),0_8px_24px_rgba(58,40,20,.05)] px-5">
+        <Linha rotulo="Valor" valor={item.valor ? formatarParaBRL(Number(item.valor)) : "R$ —"} />
+        <Linha rotulo="Data do pagamento" valor={formatarDataLegivel(item.data_pagamento)} />
+        <Linha rotulo="Mês de referência" valor={`${String(item.mes_referencia ?? "").padStart(2, "0")}/${item.ano_referencia ?? ""}`} />
+        
+      </div>
+
+      <ConfirmarSenhaModal
+        aberto={confirmando}
+        titulo="Excluir a mensalidade?"
+        descricao="Esta ação não pode ser desfeita. Digite sua senha para confirmar."
+        textoConfirmar="Excluir"
+        onConfirmar={excluir}
+        onCancelar={() => setConfirmando(false)}
+      />
+    </Container>
+  );
 }

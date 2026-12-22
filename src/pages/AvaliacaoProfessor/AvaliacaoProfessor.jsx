@@ -1,10 +1,16 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../../services/api.js";
-import { Container, Title, Paragraph } from "../../components/Container";
+import { Container } from "../../components/Container";
 import { Button } from "../../components/Button";
-import { ArrowLeft, Save, Brain, CheckCircle } from "lucide-react";
+import { Save, Brain, CheckCircle } from "lucide-react";
 import { toast } from "react-toastify";
+
+const CARD =
+  "bg-white rounded-2xl border border-slate-200 shadow-[0_1px_2px_rgba(58,40,20,.06),0_8px_24px_rgba(58,40,20,.05)] p-5 sm:p-6";
+const LABEL = "block text-[13px] font-bold text-brown mb-1.5";
+const CAMPO =
+  "w-full min-h-11 px-3 bg-white border border-slate-300 rounded-[10px] text-[15px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500";
 
 export function AvaliacaoProfessor() {
   const { alunoId } = useParams();
@@ -17,7 +23,7 @@ export function AvaliacaoProfessor() {
   // Formulário de Avaliação Pedagógica / Técnica
   const [formData, setFormData] = useState({
     bimestre: "1º Bimestre",
-    humor: "Concentrado",
+    humor: "Concentrado e Participativo",
     conteudo: "",
     observacao: "",
     desempenhoLeitura: "Bom",
@@ -77,56 +83,43 @@ export function AvaliacaoProfessor() {
 
   if (loading) {
     return (
-      <Container variant="clean" className="py-12 text-center">
-        <p className="text-slate-500 animate-pulse font-medium text-sm">
-          Carregando informações do aluno...
-        </p>
+      <Container>
+        <p className="text-slate-400 animate-pulse">Carregando informações do aluno…</p>
       </Container>
     );
   }
 
   return (
-    <Container variant="clean" className="py-6 sm:py-8 max-w-4xl mx-auto">
-      {/* Botão Voltar */}
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-800 mb-4 transition"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span>Voltar para Meus Alunos</span>
-      </button>
+    <Container>
+      <div className="max-w-4xl">
+      <nav className="text-sm font-semibold text-slate-500 mb-4">
+        <button type="button" onClick={() => navigate("/app/meus-alunos")} className="hover:text-blue-600">
+          Meus alunos
+        </button>
+        <span className="mx-1.5">/</span>
+        <span className="text-slate-800">{aluno?.nome}</span>
+      </nav>
 
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs mb-6">
-        <Title level={4}>
-          Avaliação do Aluno:{" "}
-          <span className="text-blue-700">{aluno?.nome}</span>
-        </Title>
-        <Paragraph muted size="sm">
-          Série:{" "}
-          <strong className="text-slate-800">
-            {aluno?.serie || "Não informada"}
-          </strong>{" "}
-          | Turno:{" "}
-          <strong className="text-slate-800 capitalize">
-            {aluno?.turno || "Não informado"}
-          </strong>
-        </Paragraph>
+      <div className={`${CARD} mb-6`}>
+        <h1 className="text-2xl font-extrabold text-brown">Avaliação de {aluno?.nome}</h1>
+        <p className="text-sm text-slate-500 mt-1">
+          {aluno?.serie || "Série não informada"} · <span className="capitalize">{aluno?.turno || "Turno não informado"}</span>
+        </p>
       </div>
 
       {/* Formulário */}
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Identificação do Período */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-          <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+        <div className={`${CARD} space-y-4`}>
+          <h3 className="text-lg font-extrabold text-brown flex items-center gap-2">
             <Brain className="w-4 h-4 text-blue-600" />
             <span>Período e Comportamento Geral</span>
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className={LABEL}>
                 Bimestre / Período
               </label>
               <select
@@ -134,7 +127,7 @@ export function AvaliacaoProfessor() {
                 onChange={(e) =>
                   setFormData({ ...formData, bimestre: e.target.value })
                 }
-                className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className={CAMPO}
               >
                 <option>1º Bimestre</option>
                 <option>2º Bimestre</option>
@@ -144,7 +137,7 @@ export function AvaliacaoProfessor() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className={LABEL}>
                 Postura / Humor Dominante
               </label>
               <select
@@ -152,7 +145,7 @@ export function AvaliacaoProfessor() {
                 onChange={(e) =>
                   setFormData({ ...formData, humor: e.target.value })
                 }
-                className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className={CAMPO}
               >
                 <option>Concentrado e Participativo</option>
                 <option>Agitado / Disperso</option>
@@ -164,8 +157,8 @@ export function AvaliacaoProfessor() {
         </div>
 
         {/* Critérios Pedagógicos */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-          <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+        <div className={`${CARD} space-y-4`}>
+          <h3 className="text-lg font-extrabold text-brown flex items-center gap-2">
             <CheckCircle className="w-4 h-4 text-blue-600" />
             <span>Desenvolvimento Técnico / Cognitivo</span>
           </h3>
@@ -185,7 +178,7 @@ export function AvaliacaoProfessor() {
               };
               return (
                 <div key={campo}>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className={LABEL}>
                     {titulos[campo]}
                   </label>
                   <select
@@ -193,7 +186,7 @@ export function AvaliacaoProfessor() {
                     onChange={(e) =>
                       setFormData({ ...formData, [campo]: e.target.value })
                     }
-                    className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className={CAMPO}
                   >
                     <option>Excelente</option>
                     <option>Bom</option>
@@ -207,9 +200,9 @@ export function AvaliacaoProfessor() {
         </div>
 
         {/* Detalhes de Conteúdo e Observações */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+        <div className={`${CARD} space-y-4`}>
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
+            <label className={LABEL}>
               Observações Diárias do Tutor (Uso Interno Pedagógico)
             </label>
             <textarea
@@ -219,7 +212,7 @@ export function AvaliacaoProfessor() {
                 setFormData({ ...formData, observacao: e.target.value })
               }
               placeholder="Descreva avanços, dificuldades percebidas e comportamentos observados que ajudem a psicopedagoga..."
-              className="w-full p-3 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              className="w-full p-3 bg-white border border-slate-300 rounded-[10px] text-[15px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
             />
           </div>
         </div>
@@ -235,6 +228,7 @@ export function AvaliacaoProfessor() {
           </Button>
         </div>
       </form>
+      </div>
     </Container>
   );
 }

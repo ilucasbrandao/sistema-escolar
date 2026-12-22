@@ -42,10 +42,10 @@ const variants = {
 };
 
 const sizes = {
-    // Formato pílula (rounded-full) aplicado em todos para máxima delicadeza
-    sm: "px-4 py-2 text-xs rounded-full font-medium tracking-wide",
-    md: "px-5 py-2.5 text-sm rounded-full font-medium tracking-wide",
-    lg: "px-6 py-3 text-base rounded-full font-semibold tracking-wide",
+    // Cantos de 10px e altura mínima de 44px (confortável para toque)
+    sm: "min-h-9 px-3.5 py-1.5 text-[13px] rounded-[10px] font-semibold",
+    md: "min-h-11 px-5 py-2.5 text-[15px] rounded-[10px] font-bold",
+    lg: "min-h-12 px-6 py-3 text-base rounded-[10px] font-bold",
 };
 
 export function Button({

@@ -1,19 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { Button } from "../../components/Button";
 import { Container, Title } from "../../components/Container";
-import {
-    ChevronLeftIcon,
-    Save,
-    User,
-    Users,
-    Wallet,
-    Crown,
-    Loader2,
-    Clock,
-    Briefcase
-} from "lucide-react";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { Breadcrumb, Secao, Linha, Campo, LayoutForm, LinhaInfo, inputCls } from "../../components/PaginaForm";
+import { formatarParaBRL } from "../../utils/format";
+import { Check, Camera, Loader2, Crown, UserX, RotateCcw } from "lucide-react";
 import dayjs from "dayjs";
 import { toast } from 'react-toastify';
 
@@ -40,6 +33,10 @@ export function EditarAluno() {
     const [isLoadingData, setIsLoadingData] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [professoresList, setProfessoresList] = useState([]);
+    const [enviandoFoto, setEnviandoFoto] = useState(false);
+    const [dialogoStatus, setDialogoStatus] = useState(false);
+    const [alterandoStatus, setAlterandoStatus] = useState(false);
+    const inputFoto = useRef(null);
 
     // Estado Inicial
     const [formData, setFormData] = useState({
@@ -170,357 +167,222 @@ export function EditarAluno() {
         );
     }
 
-    const labelClass = "block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5 ml-1";
-    const inputClass = "w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all placeholder:text-slate-400 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed";
+    const profAtual = professoresList.find((p) => String(p.id) === String(formData.professor_id));
+    const ativo = formData.status === "ativo";
+
+    const enviarFoto = async (e) => {
+        const arquivo = e.target.files?.[0];
+        e.target.value = "";
+        if (!arquivo) return;
+        if (arquivo.size > 5 * 1024 * 1024) return toast.warn("A foto deve ter no máximo 5MB.");
+        const fd = new FormData();
+        fd.append("foto", arquivo);
+        try {
+            setEnviandoFoto(true);
+            const { data } = await api.patch(`/alunos/${id}/foto`, fd, { headers: { "Content-Type": "multipart/form-data" } });
+            setFormData((p) => ({ ...p, foto_url: data?.foto_url || p.foto_url }));
+            toast.success("Foto atualizada.");
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Não foi possível atualizar a foto.");
+        } finally {
+            setEnviandoFoto(false);
+        }
+    };
+
+    const alternarStatus = async () => {
+        const novo = ativo ? "inativo" : "ativo";
+        try {
+            setAlterandoStatus(true);
+            await api.patch(`/alunos/${id}/status`, { status: novo });
+            setFormData((p) => ({ ...p, status: novo }));
+            toast.success(novo === "inativo" ? "Aluno inativado." : "Aluno reativado.");
+            setDialogoStatus(false);
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Não foi possível alterar a situação.");
+        } finally {
+            setAlterandoStatus(false);
+        }
+    };
+
+    const lateral = (
+        <>
+            <h2 className="text-lg font-extrabold text-brown">Situação</h2>
+            <div>
+                <LinhaInfo rotulo="Matrícula">
+                    <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${ativo ? "bg-[#E3F4EA] text-[#1F7A52]" : "bg-slate-100 text-slate-600"}`}>
+                        {ativo ? "Ativa" : "Inativa"}
+                    </span>
+                </LinhaInfo>
+                <LinhaInfo rotulo="Plano">
+                    <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 capitalize">{formData.plano === "padrao" ? "Padrão" : formData.plano}</span>
+                </LinhaInfo>
+                <LinhaInfo rotulo="Mensalidade">{formData.valor_mensalidade ? formatarParaBRL(Number(formData.valor_mensalidade)) : "—"}</LinhaInfo>
+            </div>
+            <div className="flex flex-col gap-2.5 pt-2">
+                <Button type="submit" size="lg" disabled={isSaving} className="w-full">
+                    {isSaving ? <><Loader2 className="w-5 h-5 animate-spin" /> Salvando...</> : <><Check className="w-5 h-5" /> Salvar alterações</>}
+                </Button>
+                <Button type="button" variant="outline" className="w-full" onClick={() => navigate(`/app/alunos/${id}`)}>Cancelar</Button>
+            </div>
+            <div className="border-t border-slate-200 pt-4">
+                <p className="text-[13px] text-slate-500 mb-2">{ativo ? "Encerrar matrícula" : "Voltar a cobrar e listar o aluno"}</p>
+                <Button type="button" variant={ativo ? "danger" : "success"} className="w-full" onClick={() => setDialogoStatus(true)}>
+                    {ativo ? <><UserX className="w-5 h-5" /> Desativar aluno</> : <><RotateCcw className="w-5 h-5" /> Reativar aluno</>}
+                </Button>
+            </div>
+        </>
+    );
 
     return (
-        <Container className="pb-24">
-            {/* Cabeçalho */}
-            <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
-                <Button
-                    variant="ghost"
-                    onClick={() => navigate("/app/alunos")}
-                    className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
-                >
-                    <ChevronLeftIcon className="w-5 h-5 mr-1" /> Voltar
-                </Button>
+        <Container>
+            <header className="mb-6">
+                <Breadcrumb itens={[{ rotulo: "Alunos", to: "/app/alunos" }, { rotulo: formData.nome || "Aluno", to: `/app/alunos/${id}` }, { rotulo: "Editar" }]} />
+                <Title level={1} className="!mb-1">Editar aluno</Title>
+                <p className="text-slate-500">{formData.nome} · alterações valem a partir de agora.</p>
+            </header>
 
-                <div className="text-center">
-                    <Title level={2} className="!mb-0 text-2xl font-bold text-slate-800">Editar Aluno</Title>
-                    <span className="text-xs text-slate-400 font-mono">Matrícula #{id}</span>
-                </div>
-
-                <div className="w-20"></div>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl mx-auto">
-
-                {/* 1. DADOS PESSOAIS */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <div className="flex items-center gap-2 mb-6 border-b border-slate-100 pb-2">
-                        <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
-                            <User className="w-5 h-5" />
-                        </div>
-                        <h3 className="font-bold text-slate-700">Dados Pessoais</h3>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div className="md:col-span-2">
-                            <label className={labelClass}>Nome Completo *</label>
-                            <input
-                                name="nome"
-                                value={formData.nome}
-                                onChange={handleChange}
-                                className={inputClass}
-                                required
-                            />
-                        </div>
-
-                        <div>
-                            <label className={labelClass}>Data de Nascimento</label>
-                            <input
-                                type="date"
-                                name="data_nascimento"
-                                value={formData.data_nascimento}
-                                onChange={handleChange}
-                                className={inputClass}
-                            />
-                        </div>
-
-                        <div>
-                            <label className={labelClass}>Data de Matrícula</label>
-                            <input
-                                type="date"
-                                name="data_matricula"
-                                value={formData.data_matricula}
-                                onChange={handleChange}
-                                className={inputClass}
-                            />
-                        </div>
-
-                        {/* Série e Turno */}
-                        <div className="grid grid-cols-2 gap-4 md:col-span-2">
-                            <div>
-                                <label className={labelClass}>Série *</label>
-                                <select
-                                    name="serie"
-                                    value={formData.serie}
-                                    onChange={handleChange}
-                                    className={`${inputClass} bg-white`}
-                                    required
-                                >
-                                    <option value="">Selecione a série</option>
-                                    <optgroup label="Educação Infantil">
-                                        <option value="Infantil III">Infantil III</option>
-                                        <option value="Infantil IV">Infantil IV</option>
-                                        <option value="Infantil V">Infantil V</option>
-                                    </optgroup>
-                                    <optgroup label="Ensino Fundamental I">
-                                        <option value="1º ano">1º ano</option>
-                                        <option value="2º ano">2º ano</option>
-                                        <option value="3º ano">3º ano</option>
-                                        <option value="4º ano">4º ano</option>
-                                        <option value="5º ano">5º ano</option>
-                                    </optgroup>
-                                    <optgroup label="Ensino Fundamental II">
-                                        <option value="6º ano">6º ano</option>
-                                        <option value="7º ano">7º ano</option>
-                                        <option value="8º ano">8º ano</option>
-                                        <option value="9º ano">9º ano</option>
-                                    </optgroup>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label className={labelClass}>Turno *</label>
-                                <select
-                                    name="turno"
-                                    value={formData.turno}
-                                    onChange={handleChange}
-                                    className={`${inputClass} bg-white`}
-                                    required
-                                >
-                                    <option value="">Selecione o turno</option>
-                                    <option value="Manhã">Manhã</option>
-                                    <option value="Tarde">Tarde</option>
-                                </select>
-                            </div>
-
-                            {/* Faixa Horária (2h) */}
-                            <div className="col-span-2">
-                                <label className={labelClass}>Faixa Horária (2h) *</label>
-                                <select
-                                    name="horario_atendimento"
-                                    value={formData.horario_atendimento}
-                                    onChange={handleChange}
-                                    className={`${inputClass} bg-white`}
-                                    disabled={!formData.turno}
-                                >
-                                    <option value="">Selecione o horário</option>
-                                    {formData.turno === "Manhã" && (
-                                        <>
-                                            <option value="08:00 - 10:00">08:00 às 10:00</option>
-                                            <option value="09:00 - 11:00">09:00 às 11:00</option>
-                                        </>
-                                    )}
-                                    {formData.turno === "Tarde" && (
-                                        <>
-                                            <option value="13:00 - 15:00">13:00 às 15:00</option>
-                                            <option value="14:00 - 16:00">14:00 às 16:00</option>
-                                            <option value="15:00 - 17:00">15:00 às 17:00</option>
-                                            <option value="16:00 - 18:00">16:00 às 18:00</option>
-                                        </>
-                                    )}
-                                </select>
-                            </div>
-                        </div>
-
-                        {/* PROFESSOR RESPONSÁVEL / TUTOR (SOMENTE LEITURA) */}
-                        <div className="md:col-span-2">
-                            <label className={labelClass}>Professor Responsável / Tutor</label>
-
-                            {(() => {
-                                const profAtual = professoresList.find(
-                                    (p) => String(p.id) === String(formData.professor_id)
-                                );
-
-                                return (
-                                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-center justify-between">
-                                        <div className="flex items-center gap-3">
-                                            <div className="p-2 bg-blue-100 text-blue-700 rounded-lg font-bold">
-                                                <Users className="w-5 h-5" />
-                                            </div>
-                                            <div>
-                                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                                                    Tutor Responsável
-                                                </span>
-                                                <p className="text-sm font-bold text-slate-800">
-                                                    {profAtual ? profAtual.nome : "Aguardando Alocação no Módulo de Professores"}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        <span className="text-[11px] font-medium text-slate-500 bg-white border border-slate-200 px-3 py-1 rounded-lg shadow-2xs">
-                                            Definido via Gestão de Professores
-                                        </span>
-                                    </div>
-                                );
-                            })()}
-                        </div>
-
-                    </div>
-                </div>
-
-                {/* 2. RESPONSÁVEL */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <div className="flex items-center gap-2 mb-6 border-b border-slate-100 pb-2">
-                        <div className="p-2 bg-purple-50 rounded-lg text-purple-600">
-                            <Users className="w-5 h-5" />
-                        </div>
-                        <h3 className="font-bold text-slate-700">Responsável</h3>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div className="md:col-span-2">
-                            <label className={labelClass}>Nome do Responsável *</label>
-                            <input
-                                name="responsavel"
-                                value={formData.responsavel}
-                                onChange={handleChange}
-                                className={inputClass}
-                                required
-                            />
-                        </div>
-
-                        <div>
-                            <label className={labelClass}>WhatsApp / Telefone</label>
-                            <input
-                                name="telefone"
-                                value={formData.telefone}
-                                onChange={handleChange}
-                                className={inputClass}
-                                maxLength={15}
-                            />
-                        </div>
-
-                        <div className={formData.plano === 'premium' ? 'block' : 'block md:block'}>
-                            <label className={labelClass}>
-                                Email {formData.plano === 'premium' && <span className="text-amber-500">(Obrigatório)</span>}
-                            </label>
-                            <input
-                                type="email"
-                                name="email_responsavel"
-                                value={formData.email_responsavel}
-                                onChange={handleChange}
-                                className={`${inputClass} ${formData.plano === 'premium' ? 'border-amber-300 bg-amber-50 focus:ring-amber-400' : ''}`}
-                                required={formData.plano === 'premium'}
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                {/* 3. FINANCEIRO & PLANO */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <div className="flex items-center gap-2 mb-6 border-b border-slate-100 pb-2">
-                        <div className="p-2 bg-green-50 rounded-lg text-green-600">
-                            <Wallet className="w-5 h-5" />
-                        </div>
-                        <h3 className="font-bold text-slate-700">Financeiro & Plano</h3>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
-                        <div>
-                            <label className={labelClass}>Mensalidade (R$) *</label>
-                            <input
-                                type="number"
-                                name="valor_mensalidade"
-                                value={formData.valor_mensalidade}
-                                onChange={handleChange}
-                                className={`${inputClass} text-lg font-bold text-slate-800`}
-                                step="0.01"
-                                required
-                            />
-                        </div>
-                        <div>
-                            <label className={labelClass}>Data de Vencimento</label>
-                            <input
-                                type="date"
-                                name="dia_vencimento"
-                                value={formData.dia_vencimento}
-                                onChange={handleChange}
-                                className={inputClass}
-                            />
-                            <p className="text-[10px] text-slate-400 mt-1 ml-1">
-                                O dia selecionado será usado para os vencimentos mensais.
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* STATUS */}
-                    <div className="mb-6">
-                        <label className={labelClass}>Status da Matrícula</label>
-                        <select
-                            name="status"
-                            value={formData.status}
-                            onChange={handleChange}
-                            className={`${inputClass} font-bold ${formData.status === 'ativo' ? 'text-green-600 bg-green-50 border-green-200' : 'text-red-600 bg-red-50 border-red-200'}`}
-                        >
-                            <option value="ativo">Ativo (Cursando)</option>
-                            <option value="inativo">Inativo (Cancelado/Trancado)</option>
-                        </select>
-                    </div>
-
-                    {/* PLANOS */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <label className={`cursor-pointer border-2 rounded-xl p-4 flex items-start gap-3 transition-all ${formData.plano === 'basico' ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}>
-                            <input type="radio" name="plano" value="basico" checked={formData.plano === 'basico'} onChange={handleChange} className="mt-1 accent-blue-600" />
-                            <div>
-                                <span className="block font-bold text-slate-700">Plano Básico</span>
-                                <span className="text-xs text-slate-500 block mt-1 leading-snug">Sem acesso ao aplicativo.</span>
-                            </div>
-                        </label>
-
-                        <label className={`cursor-pointer border-2 rounded-xl p-4 flex items-start gap-3 transition-all ${formData.plano === 'premium' ? 'border-amber-400 bg-amber-50/50' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}>
-                            <input type="radio" name="plano" value="premium" checked={formData.plano === 'premium'} onChange={handleChange} className="mt-1 accent-amber-500" />
-                            <div>
-                                <span className="font-bold text-slate-700 flex items-center gap-2">
-                                    Premium <Crown className="w-4 h-4 text-amber-500 fill-current" />
-                                </span>
-                                <span className="text-xs text-slate-500 block mt-1 leading-snug">
-                                    Acesso ao App + Diário.
-                                </span>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-
-                {/* 4. OBSERVAÇÕES */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <label className={labelClass}>Observações Pedagógicas & Restrições</label>
-                    <textarea
-                        name="observacao"
-                        value={formData.observacao}
-                        onChange={handleChange}
-                        className={`${inputClass} min-h-[90px] resize-y`}
-                        placeholder="Alergias, restrições alimentares, dificuldades de aprendizagem ou observações gerais..."
-                    />
-                </div>
-
-                {/* FOOTER STICKY/FIXO */}
-                <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 p-4 z-40 shadow-lg">
-                    <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() => navigate("/app/alunos")}
-                            className="text-slate-600 hover:bg-slate-100"
-                        >
-                            Descartar e Voltar
-                        </Button>
-
-                        <div className="flex items-center gap-3">
-                            <Button
-                                type="submit"
-                                disabled={isSaving}
-                                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-blue-200 transition flex items-center gap-2 min-w-[200px] justify-center"
-                            >
-                                {isSaving ? (
+            <LayoutForm onSubmit={handleSubmit} lateral={lateral}>
+                <Secao titulo="Dados pessoais" subtitulo="Série, turno e horário definem a turma.">
+                    <Linha>
+                        <Campo rotulo="Nome completo *">
+                            <input name="nome" value={formData.nome} onChange={handleChange} className={inputCls} required />
+                        </Campo>
+                    </Linha>
+                    <Linha>
+                        <Campo rotulo="Data de nascimento">
+                            <input type="date" name="data_nascimento" value={formData.data_nascimento} onChange={handleChange} className={inputCls} />
+                        </Campo>
+                        <Campo rotulo="Data de matrícula">
+                            <input type="date" name="data_matricula" value={formData.data_matricula} onChange={handleChange} className={inputCls} />
+                        </Campo>
+                    </Linha>
+                    <Linha>
+                        <Campo rotulo="Série *">
+                            <select name="serie" value={formData.serie} onChange={handleChange} className={inputCls} required>
+                                <option value="">Selecione a série</option>
+                                <optgroup label="Educação Infantil">
+                                    <option value="Infantil III">Infantil III</option>
+                                    <option value="Infantil IV">Infantil IV</option>
+                                    <option value="Infantil V">Infantil V</option>
+                                </optgroup>
+                                <optgroup label="Ensino Fundamental I">
+                                    {["1º", "2º", "3º", "4º", "5º"].map((n) => <option key={n} value={`${n} ano`}>{n} ano</option>)}
+                                </optgroup>
+                                <optgroup label="Ensino Fundamental II">
+                                    {["6º", "7º", "8º", "9º"].map((n) => <option key={n} value={`${n} ano`}>{n} ano</option>)}
+                                </optgroup>
+                            </select>
+                        </Campo>
+                        <Campo rotulo="Turno *">
+                            <select name="turno" value={formData.turno} onChange={handleChange} className={inputCls} required>
+                                <option value="">Selecione o turno</option>
+                                <option value="Manhã">Manhã</option>
+                                <option value="Tarde">Tarde</option>
+                            </select>
+                        </Campo>
+                    </Linha>
+                    <Linha>
+                        <Campo rotulo="Faixa horária (2h)">
+                            <select name="horario_atendimento" value={formData.horario_atendimento} onChange={handleChange} className={inputCls} disabled={!formData.turno}>
+                                <option value="">Selecione o horário</option>
+                                {formData.turno === "Manhã" && (
                                     <>
-                                        <Loader2 className="w-5 h-5 animate-spin" />
-                                        <span>Salvando...</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <Save className="w-5 h-5" />
-                                        <span>Salvar Alterações</span>
+                                        <option value="08:00 - 10:00">08:00 às 10:00</option>
+                                        <option value="09:00 - 11:00">09:00 às 11:00</option>
                                     </>
                                 )}
-                            </Button>
-                        </div>
-                    </div>
-                </div>
+                                {formData.turno === "Tarde" && (
+                                    <>
+                                        <option value="13:00 - 15:00">13:00 às 15:00</option>
+                                        <option value="14:00 - 16:00">14:00 às 16:00</option>
+                                        <option value="15:00 - 17:00">15:00 às 17:00</option>
+                                        <option value="16:00 - 18:00">16:00 às 18:00</option>
+                                    </>
+                                )}
+                            </select>
+                        </Campo>
+                        <Campo rotulo="Professor / tutor" dica="Definido em Professores.">
+                            <input value={profAtual ? profAtual.nome : "Aguardando alocação"} disabled className={inputCls} readOnly />
+                        </Campo>
+                    </Linha>
+                </Secao>
 
-            </form>
+                <Secao titulo="Responsável" subtitulo="A senha inicial do portal usa a data de nascimento do aluno.">
+                    <Linha>
+                        <Campo rotulo="Nome do responsável *">
+                            <input name="responsavel" value={formData.responsavel} onChange={handleChange} className={inputCls} required />
+                        </Campo>
+                        <Campo rotulo="WhatsApp / telefone">
+                            <input name="telefone" value={formData.telefone} onChange={handleChange} className={inputCls} maxLength={15} />
+                        </Campo>
+                    </Linha>
+                    <Linha>
+                        <Campo rotulo={`E-mail de acesso${formData.plano === "premium" ? " *" : ""}`}>
+                            <input type="email" name="email_responsavel" value={formData.email_responsavel} onChange={handleChange} className={inputCls} required={formData.plano === "premium"} />
+                        </Campo>
+                    </Linha>
+                </Secao>
+
+                <Secao titulo="Plano e mensalidade" subtitulo="Valor e dia usados nas cobranças mensais.">
+                    <Linha>
+                        <Campo rotulo="Mensalidade (R$) *">
+                            <input type="number" name="valor_mensalidade" value={formData.valor_mensalidade} onChange={handleChange} className={inputCls} step="0.01" required />
+                        </Campo>
+                        <Campo rotulo="Data de vencimento" dica="O dia escolhido vale para os vencimentos mensais.">
+                            <input type="date" name="dia_vencimento" value={formData.dia_vencimento} onChange={handleChange} className={inputCls} />
+                        </Campo>
+                    </Linha>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {[
+                            { v: "basico", t: "Plano Básico", d: "Sem acesso ao aplicativo." },
+                            { v: "premium", t: "Premium", d: "Acesso ao app + diário.", crown: true },
+                        ].map((p) => (
+                            <label key={p.v} className={`cursor-pointer border-2 rounded-xl p-4 flex items-start gap-3 transition ${formData.plano === p.v ? "border-blue-500 bg-blue-50" : "border-slate-200 hover:border-slate-300"}`}>
+                                <input type="radio" name="plano" value={p.v} checked={formData.plano === p.v} onChange={handleChange} className="mt-1 accent-blue-600" />
+                                <span>
+                                    <span className="font-bold text-slate-800 flex items-center gap-2">{p.t}{p.crown && <Crown className="w-4 h-4 text-amber-500 fill-current" />}</span>
+                                    <span className="text-sm text-slate-500 block mt-0.5">{p.d}</span>
+                                </span>
+                            </label>
+                        ))}
+                    </div>
+                </Secao>
+
+                <Secao titulo="Observações" subtitulo="Alergias, restrições, dificuldades de aprendizagem ou notas gerais.">
+                    <textarea name="observacao" value={formData.observacao} onChange={handleChange} rows={3} className={`${inputCls} py-3 min-h-[96px] resize-y`} placeholder="Escreva aqui..." />
+                </Secao>
+
+                <Secao titulo="Foto de perfil" subtitulo="Usada apenas para identificar o aluno dentro do sistema.">
+                    <div className="flex flex-wrap items-center gap-4 border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50">
+                        {formData.foto_url ? (
+                            <img src={formData.foto_url} alt={formData.nome} className="w-16 h-16 rounded-full object-cover" />
+                        ) : (
+                            <span className="w-16 h-16 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center text-2xl font-extrabold">
+                                {(formData.nome || "?").charAt(0).toUpperCase()}
+                            </span>
+                        )}
+                        <div className="flex-1 min-w-[200px]">
+                            <b className="block text-[15px] text-slate-800">{formData.foto_url ? "Foto cadastrada" : "Sem foto cadastrada"}</b>
+                            <span className="text-sm text-slate-500">JPG, PNG ou WEBP até 5 MB.</span>
+                        </div>
+                        <input ref={inputFoto} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={enviarFoto} />
+                        <Button type="button" variant="outline" disabled={enviandoFoto} onClick={() => inputFoto.current?.click()}>
+                            {enviandoFoto ? <Loader2 className="w-5 h-5 animate-spin" /> : <Camera className="w-5 h-5" />} {formData.foto_url ? "Trocar foto" : "Enviar foto"}
+                        </Button>
+                    </div>
+                </Secao>
+            </LayoutForm>
+
+            <ConfirmDialog
+                aberto={dialogoStatus}
+                titulo={ativo ? `Desativar ${formData.nome}?` : `Reativar ${formData.nome}?`}
+                descricao={ativo ? "O aluno sai da lista de ativos e deixa de ser cobrado. Mensalidades, pareceres e demais dados continuam guardados." : "O aluno volta para a lista de ativos e para a cobrança das mensalidades."}
+                textoConfirmar={ativo ? "Desativar aluno" : "Reativar aluno"}
+                perigo={ativo}
+                carregando={alterandoStatus}
+                onConfirmar={alternarStatus}
+                onCancelar={() => setDialogoStatus(false)}
+            />
         </Container>
     );
 }

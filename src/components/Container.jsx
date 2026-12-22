@@ -19,13 +19,15 @@ export function Container({
       {...props}
     >
       <div
-        className={clsx("mx-auto w-full", fluid ? "max-w-none" : "max-w-7xl")}
+        className={clsx("w-full", "max-w-none", variant !== "card" && "mx-auto")}
       >
         {variant === "card" ? (
+          // Página sobre o fundo creme (como nos mockups): quem tem "caixa
+          // branca" são os cartões dentro da página, não a página inteira.
           <div
             className={clsx(
-              "w-full bg-white border border-slate-100 rounded-3xl shadow-sm shadow-slate-100/40 transition-all",
-              padded && "p-5 sm:p-7 lg:p-10",
+              "w-full",
+              padded && "px-4 sm:px-6 lg:px-10 py-6 lg:py-8",
               cardClassName,
             )}
           >
@@ -58,9 +60,9 @@ export function Title({ children, level = 1, className, ...props }) {
 
   // Estilos suavizados: pesos menores, tracking aberto e tons acolhedores
   const styles = {
-    1: "text-2xl sm:text-3xl md:text-4xl font-bold text-slate-800 tracking-tight leading-tight mb-4 sm:mb-5",
-    2: "text-xl sm:text-2xl md:text-3xl font-semibold text-slate-800 tracking-tight leading-snug mb-3 sm:mb-4",
-    3: "text-lg sm:text-xl font-semibold text-slate-700 border-b border-slate-100 pb-2.5 mb-4",
+    1: "text-2xl sm:text-3xl font-extrabold text-brown tracking-tight leading-tight mb-4 sm:mb-5",
+    2: "text-xl sm:text-2xl font-bold text-brown tracking-tight leading-snug mb-3 sm:mb-4",
+    3: "text-lg sm:text-xl font-bold text-brown border-b border-slate-200 pb-2.5 mb-4",
     4: "text-base sm:text-lg font-semibold text-slate-600 mb-2.5",
   };
 

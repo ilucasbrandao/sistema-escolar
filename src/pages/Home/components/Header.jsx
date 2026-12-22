@@ -1,8 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogIn, LayoutDashboard, Menu, X } from "lucide-react";
+import { Lock, LayoutDashboard, Menu, X } from "lucide-react";
 import { Button } from "../../../components/Button";
 import { MobileMenu } from "./MobileMenu";
+import logo from "../../../assets/logo.jpeg";
+
+const LINKS = [
+  { id: "sobre", rotulo: "Sobre" },
+  { id: "servicos", rotulo: "Metodologia" },
+  { id: "contato", rotulo: "Onde estamos" },
+];
 
 export function Header() {
   const navigate = useNavigate();
@@ -13,116 +20,60 @@ export function Header() {
 
   const scrollToSection = (id) => {
     setIsMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // Define para onde o botão vai mandar o usuário
-  const handleAuthAction = () => {
-    if (isLogged) {
-      navigate("/app");
-    } else {
-      navigate("/login");
-    }
-  };
+  const handleAuthAction = () => navigate(isLogged ? "/app" : "/login");
 
   return (
     <>
-      {/* HEADER SUPERIOR (Logo + Links Desktop) */}
-      <header className="fixed top-0 left-0 right-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 h-16 sm:h-20 transition-all">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 h-full flex items-center justify-between">
-          {/* LOGO */}
-          <div
+      <header className="fixed top-0 left-0 right-0 z-40 bg-white border-b border-slate-200 h-16 sm:h-[76px]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 h-full flex items-center justify-between gap-6">
+          <button
+            type="button"
             onClick={() => scrollToSection("inicio")}
-            className="flex items-center gap-3 cursor-pointer group"
+            className="flex items-center gap-3 min-w-0"
+            aria-label="Voltar ao início"
           >
             <img
-              src="../../../assets/logo.jpeg"
-              alt="Espaço ao Pé da Letra"
-              className="h-10 sm:h-14 w-auto aspect-square object-cover rounded-full transition-transform duration-300 group-hover:scale-105"
+              src={logo}
+              alt=""
+              className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl object-cover shrink-0"
               onError={(e) => {
-                e.target.style.display = "none";
+                e.currentTarget.style.display = "none";
               }}
             />
-            <h1 className="font-bold text-sm sm:text-lg text-white tracking-wide leading-tight">
-              Espaço ao Pé da Letra
-            </h1>
-          </div>
+            <span className="font-extrabold text-[15px] sm:text-lg text-brown truncate">
+              Espaço Ao Pé da Letra
+            </span>
+          </button>
 
-          {/* MENU DESKTOP */}
-          <nav className="hidden md:flex items-center gap-8 text-md font-medium text-slate-200">
-            <button
-              onClick={() => scrollToSection("inicio")}
-              className="hover:text-blue-600 transition-colors"
-            >
-              Início
-            </button>
-            <button
-              onClick={() => scrollToSection("sobre")}
-              className="hover:text-blue-600 transition-colors"
-            >
-              Sobre Nós
-            </button>
-            <button
-              onClick={() => scrollToSection("servicos")}
-              className="hover:text-blue-600 transition-colors"
-            >
-              Metodologia
-            </button>
-            <button
-              onClick={() => scrollToSection("contato")}
-              className="hover:text-blue-600 transition-colors"
-            >
-              Contato
-            </button>
+          <nav className="hidden md:flex items-center gap-8 text-[15px] font-semibold text-brown">
+            {LINKS.map((l) => (
+              <button key={l.id} onClick={() => scrollToSection(l.id)} className="hover:text-blue-600 transition-colors">
+                {l.rotulo}
+              </button>
+            ))}
           </nav>
 
-          {/* BOTÃO DINÂMICO DE ACESSO */}
-          <Button
-            variant="neutra"
-            size="md"
-            onClick={handleAuthAction}
-            className="hidden md:inline-flex"
-          >
-            {isLogged ? (
-              <>
-                <LayoutDashboard className="w-4 h-4 text-pink-600" />
-                <span>Área do Aluno / Professor</span>
-              </>
-            ) : (
-              <>
-                <LogIn className="w-4 h-4 text-blue-400" />
-                <span>Acessar Sistema</span>
-              </>
-            )}
+          <Button onClick={handleAuthAction} className="hidden md:inline-flex">
+            {isLogged ? <LayoutDashboard className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
+            <span>Área do aluno e professor</span>
           </Button>
         </div>
       </header>
 
-      {/* ÍCONE FLUTUANTE */}
+      {/* Botão flutuante (celular) */}
       <div className="fixed bottom-6 right-5 z-50 md:hidden">
         <button
           onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-          className="bg-blue-500 hover:bg-blue-600 active:scale-95 text-white px-4 py-3 rounded-full shadow-lg shadow-blue-500/20 flex items-center gap-2 transition-all duration-250 border border-blue-400/20 font-medium text-xs tracking-wide"
+          className="bg-blue-500 hover:bg-blue-600 active:scale-95 text-white px-5 min-h-12 rounded-full shadow-lg flex items-center gap-2 transition font-bold text-sm"
           aria-label="Menu de navegação"
         >
-          {isMobileMenuOpen ? (
-            <>
-              <X className="w-4 h-4" />
-              <span>Fechar</span>
-            </>
-          ) : (
-            <>
-              <Menu className="w-4 h-4" />
-              <span>Menu</span>
-            </>
-          )}
+          {isMobileMenuOpen ? <><X className="w-4 h-4" /><span>Fechar</span></> : <><Menu className="w-4 h-4" /><span>Menu</span></>}
         </button>
       </div>
 
-      {/* CAIXA DE MENU COMPACTA */}
       <MobileMenu
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
