@@ -34,6 +34,8 @@ import { EditarFuncionario } from "./pages/Funcionarios/EditarFuncionário.jsx";
 
 // Funcionários - Meus Alunos
 import { MeusAlunosProfessor } from "./pages/Funcionarios/MeusAlunos.jsx";
+import Presenca from "./pages/Presenca/index.jsx";
+import Frequencia from "./pages/Presenca/Frequencia.jsx";
 import { AvaliacaoProfessor } from "./pages/AvaliacaoProfessor/AvaliacaoProfessor.jsx";
 
 // Gestão
@@ -149,6 +151,16 @@ const router = createBrowserRouter([
       // Rota Exclusiva de Acompanhamento do Professor
       { path: "meus-alunos", element: <MeusAlunosProfessor /> },
       { path: "avaliacao/:alunoId", element: <AvaliacaoProfessor /> },
+
+      { path: "presenca", element: <Presenca /> },
+      {
+        path: "frequencia",
+        element: (
+          <OnlyAdmin>
+            <Frequencia />
+          </OnlyAdmin>
+        ),
+      },
 
       { path: "diario-classe", element: <ListaAlunosDiario /> },
       { path: "diario/:id", element: <Diario /> },

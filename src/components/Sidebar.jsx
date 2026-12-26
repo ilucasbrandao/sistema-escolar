@@ -12,6 +12,8 @@ import {
   BookOpen,
   FileSpreadsheet,
   KeyRound,
+  ClipboardCheck,
+  CalendarCheck,
 } from "lucide-react";
 import logo from "../assets/favicon.png";
 import { useNotifications } from "../context/NotificationContext";
@@ -35,10 +37,15 @@ export function Sidebar({ isOpen, onClose }) {
         { label: "Dashboard", path: "/app/dashboard", icon: LayoutDashboard },
         { label: "Pendências", path: "/app/notificacoes", icon: Bell },
         { label: "Diário", path: "/app/diario-classe", icon: BookOpen },
+        { label: "Presença", path: "/app/presenca", icon: ClipboardCheck },
+        { label: "Frequência", path: "/app/frequencia", icon: CalendarCheck },
         { label: "Relatórios", path: "/app/relatorios", icon: FileSpreadsheet },
         { label: "Acessos", path: "/app/acessos", icon: KeyRound },
       ]
-    : [{ label: "Meus alunos", path: "/app/meus-alunos", icon: GraduationCap }];
+    : [
+        { label: "Meus alunos", path: "/app/meus-alunos", icon: GraduationCap },
+        { label: "Presença", path: "/app/presenca", icon: ClipboardCheck },
+      ];
 
   const handleLogout = () => {
     localStorage.clear();
