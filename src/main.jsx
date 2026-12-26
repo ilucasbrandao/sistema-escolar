@@ -24,6 +24,7 @@ import { Alunos } from "./pages/Alunos/index.jsx";
 import CadastroAlunos from "./pages/Alunos/CadastroAlunos.jsx";
 import VisualizarDados from "./pages/Alunos/DadoAluno.jsx";
 import { EditarAluno } from "./pages/Alunos/EditarAluno.jsx";
+import { AnoLetivo } from "./pages/Alunos/AnoLetivo.jsx";
 
 // Funcionários
 import { Professores } from "./pages/Funcionarios/index.jsx";
@@ -157,6 +158,14 @@ const router = createBrowserRouter([
         path: "alunos",
         children: [
           { path: "", element: <Alunos /> },
+          {
+            path: "ano-letivo",
+            element: (
+              <OnlyAdmin>
+                <AnoLetivo />
+              </OnlyAdmin>
+            ),
+          },
           { path: ":id", element: <VisualizarDados /> },
           {
             path: "cadastrar",

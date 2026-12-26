@@ -112,10 +112,11 @@ export function useAlunos() {
   ]);
 
   // Inativa ou reativa sem apagar nada (mensalidades, pareceres e vínculos ficam guardados)
-  const alterarStatus = async (id, status) => {
+  // `extra`: data/motivo da saída (inativar) ou data/valor/dia de vencimento (reativar)
+  const alterarStatus = async (id, status, extra = {}) => {
     try {
-      await api.patch(`/alunos/${id}/status`, { status });
-      setStudents((prev) => prev.map((s) => (s.id === id ? { ...s, status } : s)));
+      await api.patch(`/alunos/${id}/status`, { status, ...extra });
+      await fetchData();
       toast.success(status === "inativo" ? "Aluno inativado." : "Aluno reativado.");
       return true;
     } catch (error) {

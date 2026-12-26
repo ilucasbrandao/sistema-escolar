@@ -21,6 +21,7 @@ import { formatarParaBRL } from "../../utils/format";
 import { Button } from "../../components/Button";
 import { Container } from "../../components/Container";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { StatusAlunoModal } from "../../components/StatusAlunoModal";
 
 const CARD =
   "bg-white rounded-2xl border border-slate-200 shadow-[0_1px_2px_rgba(58,40,20,.06),0_8px_24px_rgba(58,40,20,.05)]";
@@ -185,11 +186,11 @@ export default function VisualizarDados() {
     }
   };
 
-  const alterarStatusAluno = async () => {
+  const alterarStatusAluno = async (extra = {}) => {
     const novo = student.status === "ativo" ? "inativo" : "ativo";
     try {
       setProcessandoCadastro(true);
-      await api.patch(`/alunos/${id}/status`, { status: novo });
+      await api.patch(`/alunos/${id}/status`, { status: novo, ...extra });
       toast.success(
         novo === "inativo" ? "Aluno inativado." : "Aluno reativado.",
       );
@@ -593,17 +594,9 @@ export default function VisualizarDados() {
         </div>
       )}
 
-      <ConfirmDialog
+      <StatusAlunoModal
         aberto={dialogoCadastro === "status"}
-        titulo={
-          ativo ? `Inativar ${student.nome}?` : `Reativar ${student.nome}?`
-        }
-        descricao={
-          ativo
-            ? "O aluno sai da lista de ativos e deixa de ser cobrado. Mensalidades, pareceres e demais dados continuam guardados, e você pode reativá-lo quando quiser."
-            : "O aluno volta para a lista de ativos e para a cobrança das mensalidades."
-        }
-        textoConfirmar={ativo ? "Inativar" : "Reativar"}
+        aluno={student}
         carregando={processandoCadastro}
         onConfirmar={alterarStatusAluno}
         onCancelar={() => setDialogoCadastro(null)}

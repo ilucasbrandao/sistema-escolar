@@ -24,6 +24,7 @@ import {
   TrendingUp,
   TrendingDown,
   Users,
+  CalendarOff,
   Cake,
   MessageCircle,
 } from "lucide-react";
@@ -217,6 +218,17 @@ export function Dashboard() {
   return (
     <Container className="pb-10">
       {cabecalho}
+
+      {dados.competencia?.sem_cobranca && (
+        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-[#FDF1DC] px-5 py-4 text-[#8A5300]">
+          <CalendarOff className="w-5 h-5 mt-0.5 shrink-0" />
+          <p className="text-sm leading-relaxed">
+            <b className="capitalize">{nomeMes}</b> está marcado como mês sem cobrança
+            {dados.competencia.motivo_sem_cobranca ? ` (${dados.competencia.motivo_sem_cobranca})` : ""}.
+            Nenhum aluno aparece em atraso e o valor previsto é zero. Pagamentos lançados continuam somando na receita.
+          </p>
+        </div>
+      )}
 
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
         <KPICard

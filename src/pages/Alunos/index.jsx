@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Download, FilterX, Plus, Search, X } from "lucide-react";
+import { CalendarRange, Download, FilterX, Plus, Search, X } from "lucide-react";
 import api from "../../services/api";
 import { useAlunos } from "../../hooks/useAlunos";
 import { useRelatorios } from "../../hooks/useRelatorio.js";
 import { AlunoRow } from "./components/AlunoRow";
 import { Button } from "../../components/Button";
 import { Container, Title } from "../../components/Container";
-import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { StatusAlunoModal } from "../../components/StatusAlunoModal";
 
 const CARD =
     "bg-white rounded-2xl border border-slate-200 shadow-[0_1px_2px_rgba(58,40,20,.06),0_8px_24px_rgba(58,40,20,.05)]";
@@ -89,6 +89,9 @@ export function Alunos() {
                     <p className="text-sm text-slate-500 mt-1">Filtre por turno, série ou professor responsável</p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3">
+                    <Button variant="outline" onClick={() => navigate("/app/alunos/ano-letivo")}>
+                        <CalendarRange className="w-5 h-5" /> Ano letivo
+                    </Button>
                     <Button variant="outline" onClick={exportarAlunosAtivos}>
                         <Download className="w-5 h-5" /> Exportar
                     </Button>
@@ -226,21 +229,15 @@ export function Alunos() {
                 )}
             </section>
 
-            <ConfirmDialog
+            <StatusAlunoModal
                 aberto={!!alvoStatus}
-                titulo={alvoStatus?.status === "inativo" ? `Reativar ${alvoStatus?.nome}?` : `Inativar ${alvoStatus?.nome}?`}
-                descricao={
-                    alvoStatus?.status === "inativo"
-                        ? "O aluno volta para a lista de ativos e para a cobrança das mensalidades."
-                        : "O aluno sai da lista de ativos e deixa de ser cobrado. Mensalidades, pareceres e demais dados continuam guardados, e você pode reativá-lo quando quiser."
-                }
-                textoConfirmar={alvoStatus?.status === "inativo" ? "Reativar" : "Inativar"}
+                aluno={alvoStatus}
                 carregando={alterando}
-                onConfirmar={async () => {
+                onConfirmar={async (extra) => {
                     setAlterando(true);
-                    await alterarStatus(alvoStatus.id, alvoStatus.status === "inativo" ? "ativo" : "inativo");
+                    const ok = await alterarStatus(alvoStatus.id, alvoStatus.status === "inativo" ? "ativo" : "inativo", extra);
                     setAlterando(false);
-                    setAlvoStatus(null);
+                    if (ok) setAlvoStatus(null);
                 }}
                 onCancelar={() => setAlvoStatus(null)}
             />
